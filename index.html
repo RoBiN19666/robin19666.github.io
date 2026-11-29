@@ -32,6 +32,7 @@
 
 
 
+
 <link rel="icon" href="assets/favicon-nightcity.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-nightcity-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-nightcity-16.png" sizes="16x16" type="image/png">
@@ -426,6 +427,10 @@ button{font-family:inherit}
 .board-view button:hover{color:var(--cyan)}
 .board-place{margin:10px 0 2px;font-family:var(--m);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
 .board-place b{color:var(--lime);font-weight:700}
+
+
+.seal-ring{position:absolute;inset:-7px;border:2px solid rgba(255,43,214,.75);border-radius:50%;pointer-events:none;opacity:0}
+@keyframes sealring{0%{transform:scale(.85);opacity:.95}100%{transform:scale(1.75);opacity:0}}
 
 /* диалоги */
 .dialogue{position:absolute;inset:0;z-index:62;display:none;place-items:center;padding:20px;
@@ -960,7 +965,7 @@ button{font-family:inherit}
       game:'links', gameName:'НАЙДИ БИТЫЕ', note:'Кликай только битые ссылки. За живую — минус жизнь.' },
     { id:'09', x:620, y:320, name:'greeting-card', sub:'форма · эмоция', district:'НЕОНОВЫЙ КВАРТАЛ',
       desc:'Открытка, которую нельзя пролистать: терминал, экзамен, зачётка. Парк с фонтаном — точка, где город улыбается.',
-      game:'seal', gameName:'ПОЙМАЙ СУРГУЧ', note:'Кликай сургуч, пока он не улетел. Каждый раз быстрее.' }
+      game:'seal', gameName:'ПОЙМАЙ СУРГУЧ', note:'Кликай по сургучу — каждый клик сбрасывает таймер. Не успел до конца кольца — минус жизнь.' }
   ];
 
 
@@ -2642,7 +2647,7 @@ button{font-family:inherit}
   GAMES.seal=function(api){
     var score=0,lives=3,running=true,hits=0;
     arena.innerHTML = titleBlock('узел 09 · greeting-card','ПОЙМАЙ <span>СУРГУЧ</span>','кликай сургуч, пока он не улетел')+
-      '<div class="sealbox" id="sealbox"><div class="envelope"></div><div class="seal" id="seal">R</div></div><div class="gmsg" id="gMsg">кликай по сургучу</div>';
+      '<div class="sealbox" id="sealbox"><div class="envelope"></div><div class="seal" id="seal"><span class="seal-ring" id="sealRing"></span>R</div></div><div class="gmsg" id="gMsg">кликай по сургучу</div>';
     var box=$('#sealbox'), seal=$('#seal');
     function move(){
       seal.style.left=(10+Math.random()*76)+'%';
@@ -2657,10 +2662,15 @@ button{font-family:inherit}
       seal.style.width=sz+'px'; seal.style.height=sz+'px';
       move();
       if(hits%5===0) move();
+      scheduleMiss();
     });
+    var missTimer=null;
     function scheduleMiss(){
+      clearTimeout(missTimer);
       var iv=Math.max(800, 2200-hits*80);
-      api.later(function(){
+      var ring=$('#sealRing');
+      if(ring){ ring.style.animation='none'; void ring.offsetWidth; ring.style.animation='sealring '+iv+'ms linear forwards'; }
+      missTimer=api.later(function(){
         if(!running) return;
         lives--; api.setLives(lives); api.sound.bad();
         setMsg('упустил · осталось жизней: '+Math.max(0,lives));
