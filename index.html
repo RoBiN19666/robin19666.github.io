@@ -19,16 +19,12 @@
 <meta name="twitter:description" content="Проекты RoBiN19666 и игра Night City: девять узлов, девять игр, один ключ.">
 <meta name="twitter:image" content="https://robin19666.github.io/assets/og-nightcity.png">
 
+
 <link rel="icon" href="assets/favicon-nightcity.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-nightcity-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-nightcity-16.png" sizes="16x16" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon-nightcity.png">
 <meta name="theme-color" content="#05070c">
-<meta name="author" content="RoBiN19666">
-<meta name="robots" content="index,follow">
-<!-- Google Search Console: <meta name="google-site-verification" content="..."> -->
-<!-- Яндекс Вебмастер: <meta name="yandex-verification" content="..."> -->
-<link rel="sitemap" type="application/xml" href="/sitemap.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -384,11 +380,17 @@ button{font-family:inherit}
 .cursor.hot i{border-color:var(--mag)}
 .cursor.hot b{background:var(--mag);box-shadow:0 0 10px var(--mag)}
 .cursor.down{transform:translate(-50%,-50%) scale(.85)}
+.cursor.text{width:22px;height:30px}
+.cursor.text i{display:none}
+.cursor.text b{width:2px;height:20px;border-radius:1px;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.cursor.text::before,.cursor.text::after{content:"";position:absolute;left:50%;width:12px;height:1.5px;background:var(--cyan);transform:translateX(-50%)}
+.cursor.text::before{top:0}
+.cursor.text::after{bottom:0}
 @media (hover:hover) and (pointer:fine){
   body{cursor:none}
   a,button,.node,.cell,.pair,.seal,.pk,.icon-btn,.btn,.tun .sw{cursor:none !important}
   .mapwrap,.mapwrap.drag,.mapwrap svg,.mapwrap .node{cursor:none !important}
-  input,textarea{cursor:text !important}
+  input,textarea{cursor:none !important}
 }
 
 /* пролог */
@@ -648,6 +650,7 @@ button{font-family:inherit}
         <button type="button" id="zIn" aria-label="Приблизить">+</button>
         <button type="button" id="zOut" aria-label="Отдалить">−</button>
         <button type="button" id="zReset" aria-label="Сброс" style="font-size:9px">⟲</button>
+        <button type="button" id="zAll" aria-label="Показать все узлы" style="font-size:8px">все</button>
       </div>
       <div class="minimap"><svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid meet"><rect width="1440" height="900" fill="#05080d"/><g stroke="rgba(0,229,255,.18)" stroke-width="2"><path d="M0 300H1440M0 600H1440M480 0V900M960 0V900"/></g><g id="miniDots"></g><rect id="miniVp" class="vp" x="0" y="0" width="1440" height="900"/></svg></div>
 
@@ -877,6 +880,9 @@ button{font-family:inherit}
       cur.classList.add('on');
     },{passive:true});
     document.addEventListener('mouseover',function(e){
+      var textField = e.target.closest('input,textarea');
+      cur.classList.toggle('text', !!textField);
+      if(textField){ cur.classList.remove('hot'); return; }
       if(e.target.closest('a,button,.node,.cell,.pair,.seal,.pk,.icon-btn,.btn,.sw')) cur.classList.add('hot');
       else cur.classList.remove('hot');
     },{passive:true});
@@ -1123,21 +1129,27 @@ button{font-family:inherit}
       vp.style.display = (view.k<=1.05 ? 'none' : '');
     }
   }
-  function clampView(){
+  function viewportUser(){
     var sc=scaleFactor();
-    var vw=wrap.clientWidth/sc, vh=wrap.clientHeight/sc;
+    var visW=wrap.clientWidth/sc, visH=wrap.clientHeight/sc;
+    return { sc:sc, visW:visW, visH:visH, offX:(1600-visW)/2, offY:(1000-visH)/2 };
+  }
+  function clampView(){
+    var v=viewportUser();
     var kw=1600*view.k, kh=1000*view.k;
-    if(kw<=vw) view.x=(vw-kw)/2; else view.x=Math.min(0,Math.max(vw-kw,view.x));
-    if(kh<=vh) view.y=(vh-kh)/2; else view.y=Math.min(0,Math.max(vh-kh,view.y));
+    if(kw<=v.visW) view.x=v.offX+(v.visW-kw)/2;
+    else view.x=Math.min(v.offX, Math.max(v.offX+v.visW-kw, view.x));
+    if(kh<=v.visH) view.y=v.offY+(v.visH-kh)/2;
+    else view.y=Math.min(v.offY, Math.max(v.offY+v.visH-kh, view.y));
   }
   function setZoom(nk,cx,cy){
-    var k=Math.min(2.4,Math.max(0.85,nk));
+    var k=Math.min(2.4,Math.max(0.4,nk));
     cx=cx===undefined?wrap.clientWidth/2:cx;
     cy=cy===undefined?wrap.clientHeight/2:cy;
-    var sc=scaleFactor();
-    var vx=cx/sc, vy=cy/sc;
-    var wx=(vx-view.x)/view.k, wy=(vy-view.y)/view.k;
-    view.k=k; view.x=vx-wx*k; view.y=vy-wy*k;
+    var v=viewportUser();
+    var ux=v.offX + cx/v.sc, uy=v.offY + cy/v.sc;
+    var wx=(ux-view.x)/view.k, wy=(uy-view.y)/view.k;
+    view.k=k; view.x=ux-wx*k; view.y=uy-wy*k;
     clampView(); applyView();
   }
   /* svg viewBox 1440x900 с slice — масштаб отображения */
@@ -1149,7 +1161,8 @@ button{font-family:inherit}
     if(e.target.closest('.node')) return;
     e.preventDefault();
     drag={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y,moved:false};
-    wrap.classList.add('drag'); wrap.setPointerCapture(e.pointerId);
+    wrap.classList.add('drag');
+    try{ wrap.setPointerCapture(e.pointerId); }catch(_){}
   });
   wrap.addEventListener('pointermove',function(e){
     if(!drag) return;
@@ -1162,6 +1175,24 @@ button{font-family:inherit}
   function endDrag(){ drag=null; wrap.classList.remove('drag'); }
   wrap.addEventListener('pointerup',endDrag);
   wrap.addEventListener('pointercancel',endDrag);
+  var pinch=null;
+  wrap.addEventListener('touchstart',function(e){
+    if(e.touches.length===2){
+      drag=null;
+      var a=e.touches[0], b=e.touches[1];
+      var r=wrap.getBoundingClientRect();
+      pinch={ d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY), k:view.k,
+              cx:(a.clientX+b.clientX)/2-r.left, cy:(a.clientY+b.clientY)/2-r.top };
+    }
+  },{passive:true});
+  wrap.addEventListener('touchmove',function(e){
+    if(!pinch || e.touches.length!==2) return;
+    e.preventDefault();
+    var a=e.touches[0], b=e.touches[1];
+    var d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+    setZoom(pinch.k*d/pinch.d, pinch.cx, pinch.cy);
+  },{passive:false});
+  wrap.addEventListener('touchend',function(e){ if(e.touches.length<2) pinch=null; });
   wrap.addEventListener('wheel',function(e){
     if(e.target.closest('.nodepanel')) return;
     e.preventDefault();
@@ -1169,8 +1200,9 @@ button{font-family:inherit}
   },{passive:false});
   $('#zIn').addEventListener('click',function(){ setZoom(view.k*1.2); });
   $('#zOut').addEventListener('click',function(){ setZoom(view.k/1.2); });
-  $('#zReset').addEventListener('click',function(){ view={x:0,y:0,k:1}; clampView(); applyView(); });
-  window.addEventListener('resize',function(){ clampView(); applyView(); });
+  $('#zReset').addEventListener('click',function(){ fitNodes(0.3); });
+  $('#zAll').addEventListener('click',function(){ fitNodes(0.3); });
+  window.addEventListener('resize',function(){ clampView(); applyView(); if(window.innerWidth<900) fitNodes(window.innerWidth<760?0.68:0.3); });
   clampView(); applyView();
   function fitHud(){
     var narrow=window.innerWidth<600;
@@ -1178,19 +1210,26 @@ button{font-family:inherit}
     var bb=$('#boardBtn'); if(bb) bb.textContent = narrow?'топ':'рейтинг';
   }
   fitHud(); window.addEventListener('resize',fitHud);
-  function fitNodes(){
-    var sc=scaleFactor(), vw=wrap.clientWidth/sc, vh=wrap.clientHeight/sc;
+  (function(){
+    var hint=document.querySelector('.bottom .l span:nth-child(2)');
+    if(hint && window.innerWidth<760) hint.textContent='тащи карту · щипок — зум';
+  })();
+  function fitNodes(minK){
+    var v=viewportUser();
     var xs=NODES.map(function(n){return n.x;}), ys=NODES.map(function(n){return n.y;});
-    var minX=Math.min.apply(null,xs)-60, maxX=Math.max.apply(null,xs)+60;
-    var minY=Math.min.apply(null,ys)-60, maxY=Math.max.apply(null,ys)+60;
-    var k=Math.min(vw/(maxX-minX), vh/(maxY-minY));
-    view.k=Math.max(0.42,Math.min(1,k));
-    view.x=vw/2-view.k*(minX+maxX)/2;
-    view.y=vh/2-view.k*(minY+maxY)/2;
+    xs.push(1460); ys.push(860);
+    var minX=Math.min.apply(null,xs)-70, maxX=Math.max.apply(null,xs)+70;
+    var minY=Math.min.apply(null,ys)-70, maxY=Math.max.apply(null,ys)+70;
+    var k=Math.min(v.visW/(maxX-minX), v.visH/(maxY-minY));
+    view.k=Math.max(minK||0.42,Math.min(1,k));
+    view.x=v.offX + v.visW/2 - view.k*(minX+maxX)/2;
+    view.y=v.offY + v.visH/2 - view.k*(minY+maxY)/2;
     clampView(); applyView();
   }
-  if(window.innerWidth<760){ view.k=1; view.x=-260; view.y=0; clampView(); applyView(); }
-  else if(window.innerHeight<820 || window.innerWidth<900){ fitNodes(); }
+  window.__view = view;
+  window.__fitNodes = fitNodes;
+  if(window.innerWidth<760){ fitNodes(0.68); } else if(window.innerWidth<900 || window.innerHeight<820){ fitNodes(); }
+  else { clampView(); applyView(); }
 
   /* ---------- переходы ---------- */
   function show(id){
@@ -1439,16 +1478,23 @@ button{font-family:inherit}
         body:JSON.stringify({name:'nightcity-board',data:{board:merged}})};
     }
     fetch(WORKER_BASE ? GLOBAL_POST : GLOBAL_GET,opts)
-      .then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); })
+      .then(function(r){
+        if(!r.ok){ var err=new Error('http '+r.status); err.status=r.status; throw err; }
+        return r.json();
+      })
       .then(function(j){
         boardState.list=mergeBoards(boardFromResponse(j).length?boardFromResponse(j):merged, []);
         boardState.status='online'; boardState.at=Date.now();
         setBoardStatus('опубликовано · операторов: <b>'+boardState.list.length+'</b>');
         renderBoard(boardState.list);
       })
-      .catch(function(){
-        boardState.status='offline';
-        setBoardStatus('глобальный рейтинг недоступен · показываю сохранённые', true);
+      .catch(function(err){
+        if(err && err.status===429){
+          setBoardStatus('результат сохранён · в глобальный рейтинг попадёт через 30 секунд');
+          setTimeout(queuePublish, 31000);
+        } else {
+          setBoardStatus('не удалось опубликовать · результат сохранён локально', true);
+        }
       })
       .then(function(){ publishing=false; });
   }
@@ -1468,7 +1514,7 @@ button{font-family:inherit}
       .catch(function(){
         boardState.status='offline';
         renderBoard(mergeBoards(boardState.list, localList()));
-        setBoardStatus('глобальный рейтинг недоступен · показываю сохранённые', true);
+        setBoardStatus('глобальный рейтинг временно недоступен · показаны сохранённые записи', true);
       });
   }
   function openBoard(){
@@ -1619,6 +1665,7 @@ button{font-family:inherit}
   /* 2. держи туннель */
   GAMES.tunnel=function(api){
     var score=0, lives=3, stab=50, need=[true,false,true], state=[false,false,false], running=true;
+    var t0=Date.now();
     var names=['BYEDPI','MTPROTO','VPN'];
     arena.innerHTML = titleBlock('узел 02 · zapret android','ДЕРЖИ <span>ТУННЕЛЬ</span>','совмести три переключателя с целью и держи — полоса стабильности растёт')+
       '<div class="tun" id="tun"></div><div class="tunbar"><i id="stab"></i></div>'+
@@ -1650,11 +1697,14 @@ button{font-family:inherit}
     var tick=api.every(function(){
       if(!running) return;
       var ok=need.every(function(v,i){ return v===state[i]; });
-      stab += ok ? 1.2 : -1.6;
+      var elapsed=(Date.now()-t0)/1000;
+      var gain=Math.max(0.55, 1.25-elapsed*0.012);
+      var drain=1.4+Math.min(2.8, elapsed*0.07);
+      stab += ok ? gain : -drain;
       if(stab>100){
-        stab=50; score+=120; api.setScore(score); api.sound.good();
+        stab=50; var bonus=120+Math.floor(elapsed/10)*20; score+=bonus; api.setScore(score); api.sound.good();
         need=[Math.random()>0.5,Math.random()>0.5,Math.random()>0.5]; paint();
-        setMsg('синхронизация · <b>+120</b>');
+        setMsg('синхронизация · <b>+'+bonus+'</b>');
       }
       if(stab<0){
         stab=50; lives--; api.setLives(lives); api.sound.bad();
@@ -1793,7 +1843,7 @@ button{font-family:inherit}
 
   /* 5. падающие пакеты */
   GAMES.fall=function(api){
-    var score=0, lives=3, running=true, caught=0, missed=0, items=[], raf=null;
+    var score=0, lives=3, running=true, caught=0, missed=0, items=[], raf=null, t0=Date.now();
     arena.innerHTML = titleBlock('узел 05 · midipult android','ПОЙМАЙ <span>ПАКЕТЫ</span>','кликай зелёные пакеты, пока они не упали · красные ICE не трогай')+
       '<div class="fall" id="fall"><div class="floor"></div></div>'+
       '<div class="gmsg" id="gMsg">поймано: 0 · пропущено: 0</div>';
@@ -1806,7 +1856,8 @@ button{font-family:inherit}
       el.className='pk'+(bad?' bad':'');
       el.style.left=(8+Math.random()*78)+'%'; el.style.top='-30px';
       el.textContent=bad?'ICE':'PKT';
-      var it={el:el, bad:bad, y:-30, sp:0.9+Math.random()*0.9+Math.min(2.2,score/900), dead:false};
+      var elapsed=(Date.now()-t0)/1000;
+      var it={el:el, bad:bad, y:-30, sp:0.9+Math.random()*0.9+Math.min(2.6,score/900+elapsed*0.02), dead:false};
       el.addEventListener('click',function(e){
         e.stopPropagation();
         if(!running || it.dead) return;
@@ -1844,20 +1895,28 @@ button{font-family:inherit}
       raf=requestAnimationFrame(loop);
     }
 
-    api.every(spawn, 780);
     raf=requestAnimationFrame(loop);
-    api.later(spawn, 200);
+    (function spawnLoop(){
+      if(!running) return;
+      spawn();
+      var iv=Math.max(320, 780-(Date.now()-t0)/1000*14);
+      api.later(spawnLoop, iv);
+    })();
     cleanup.push(function(){ running=false; cancelAnimationFrame(raf); });
   };
 
   /* 6. успей до нуля */
   GAMES.clock=function(api){
-    var score=0,lives=3,start=0,raf=null,target=3000,running=true,stopped=false;
+    var score=0,lives=3,start=0,raf=null,target=3000,running=true,stopped=false,round=0,tol=150;
     arena.innerHTML = titleBlock('узел 06 · olympclock','УСПЕЙ ДО <span>НУЛЯ</span>','останови таймер ровно на 0.00')+
       '<div class="clockbox"><div class="t" id="clock">3.00</div><button class="btn" id="stopBtn" type="button">СТОП</button><div class="hint2">точность ±0.15 · иначе минус жизнь</div></div><div class="gmsg" id="gMsg">пошёл отсчёт</div>';
     var el=$('#clock'), btn=$('#stopBtn');
     function run(){
-      target=2500+Math.random()*2500;
+      round++;
+      target=Math.max(1200, 4200-round*320+Math.random()*500);
+      tol=Math.max(80,150-round*8);
+      var hint=document.querySelector('.hint2');
+      if(hint) hint.textContent='точность ±'+(tol/1000).toFixed(2)+' · иначе минус жизнь';
       start=performance.now(); stopped=false;
       var loop=function(t){
         if(!running || stopped) return;
@@ -1874,7 +1933,7 @@ button{font-family:inherit}
       stopped=true; cancelAnimationFrame(raf);
       var left=Math.max(0,target-(performance.now()-start));
       var diff=Math.abs(left);
-      if(diff<150){ var gain=Math.round(300-diff); score+=gain; api.setScore(score); api.sound.good(); setMsg('точно · <b>+'+gain+'</b>'); }
+      if(diff<tol){ var gain=Math.round(300-diff); score+=gain; api.setScore(score); api.sound.good(); setMsg('точно · <b>+'+gain+'</b>'); }
       else { lives--; api.setLives(lives); api.sound.bad(); setMsg('мимо на '+(left/1000).toFixed(2)+' с · осталось жизней: '+Math.max(0,lives)); if(lives<=0){ running=false; api.end('таймер не пойман','ТАЙМЕР <span>УШЁЛ</span>'); return; } }
       api.later(run,800);
     });
@@ -1975,7 +2034,13 @@ button{font-family:inherit}
       if(box.children.length>9) box.lastChild.remove();
     }
     for(var i=0;i<8;i++) add();
-    api.every(add,700);
+    var lt0=Date.now();
+    (function spawnLoop(){
+      if(!running) return;
+      add();
+      var iv=Math.max(240, 720-(Date.now()-lt0)/1000*12);
+      api.later(spawnLoop, iv);
+    })();
     var tick=api.every(function(){
       if(!running) return;
       timeLeft--; setMsg('осталось '+timeLeft+' с');
@@ -1998,16 +2063,22 @@ button{font-family:inherit}
       if(!running) return;
       hits++; score+=Math.round(20+hits*4); api.setScore(score); api.sound.good();
       setMsg('сургуч сломан · <b>+'+Math.round(20+hits*4)+'</b>');
+      var sz=Math.max(40,64-hits*2);
+      seal.style.width=sz+'px'; seal.style.height=sz+'px';
       move();
       if(hits%5===0) move();
     });
-    var miss=api.every(function(){
-      if(!running) return;
-      lives--; api.setLives(lives); api.sound.bad();
-      setMsg('упустил · осталось жизней: '+Math.max(0,lives));
-      if(lives<=0){ running=false; api.end('сургуч остыл','ОТКРЫТКА <span>ЗАКРЫТА</span>'); }
-      move();
-    },2200);
+    function scheduleMiss(){
+      var iv=Math.max(800, 2200-hits*80);
+      api.later(function(){
+        if(!running) return;
+        lives--; api.setLives(lives); api.sound.bad();
+        setMsg('упустил · осталось жизней: '+Math.max(0,lives));
+        if(lives<=0){ running=false; api.end('сургуч остыл','ОТКРЫТКА <span>ЗАКРЫТА</span>'); return; }
+        move(); scheduleMiss();
+      }, iv);
+    }
+    scheduleMiss();
   };
 
   /* ---------- старт ---------- */
