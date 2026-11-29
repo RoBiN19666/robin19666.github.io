@@ -47,6 +47,7 @@
 
 
 
+
 <link rel="icon" href="assets/favicon-nightcity.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-nightcity-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-nightcity-16.png" sizes="16x16" type="image/png">
@@ -1396,7 +1397,7 @@ html.no-fx *{animation:none!important;transition:none!important}
     /* кварталы */
     var excl=[
       [1060,660,1330,840],[680,600,800,690],[840,240,960,360],[1180,140,1300,260],
-      [480,650,640,760],[340,820,420,920],[160,660,300,780],[900,800,1060,920],
+      [480,650,640,760],[340,820,420,920],[280,660,420,780],[900,800,1060,920],
       [540,250,720,400],[1380,820,1540,920]
     ];
     function blocked(x,y,w,h){
@@ -1607,9 +1608,13 @@ html.no-fx *{animation:none!important;transition:none!important}
     });
     trafficPaths=pth;
     var colors=['#00e5ff','#ff2bd6','#b6ff3b','#ffb84d'];
+    var seq={};
     for(var i=0;i<cfg.cars;i++){
+      var pi=i%pth.length;
+      var slot=(seq[pi]=(seq[pi]||0)+1);
+      var slots=Math.ceil(cfg.cars/pth.length);
       var car={
-        type:'car', path:pth[i%pth.length], d:Math.random()*pth[i%pth.length].len,
+        type:'car', path:pth[pi], d:((slot-1+Math.random()*0.35)/slots)*pth[pi].len,
         dir:(i%2?1:-1), speed:(18+Math.random()*26)*cfg.speed,
         lane:3.8, curLane:3.8, pass:0, passT:0, color:colors[i%colors.length]
       };
