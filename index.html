@@ -28,6 +28,7 @@
 
 
 
+
 <link rel="icon" href="assets/favicon-nightcity.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-nightcity-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-nightcity-16.png" sizes="16x16" type="image/png">
@@ -1975,6 +1976,11 @@ button{font-family:inherit}
   });
   document.addEventListener('keydown',function(e){
     if(!$('#dialogue').classList.contains('on')) return;
+    if(/^[1-9]$/.test(e.key)){
+      var btns=$('#dlgChoices').children;
+      var b=btns[Number(e.key)-1];
+      if(b){ e.preventDefault(); b.click(); return; }
+    }
     if(e.key==='Enter' || e.key===' '){ e.preventDefault(); dlgNext(); }
   });
 
