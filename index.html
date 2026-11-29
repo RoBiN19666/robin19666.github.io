@@ -29,6 +29,7 @@
 
 
 
+
 <link rel="icon" href="assets/favicon-nightcity.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-nightcity-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-nightcity-16.png" sizes="16x16" type="image/png">
@@ -401,9 +402,11 @@ button{font-family:inherit}
 .cursor.text::before{top:0}
 .cursor.text::after{bottom:0}
 @media (hover:hover) and (pointer:fine){
+  *,*::before,*::after{cursor:none !important}
   body{cursor:none}
   a,button,.node,.cell,.pair,.seal,.pk,.icon-btn,.btn,.tun .sw{cursor:none !important}
   .mapwrap,.mapwrap.drag,.mapwrap svg,.mapwrap .node{cursor:none !important}
+  .radarbox,.links .row,.sig{cursor:none !important}
   input,textarea{cursor:none !important}
 }
 
@@ -1053,7 +1056,7 @@ button{font-family:inherit}
       var textField = e.target.closest('input,textarea');
       cur.classList.toggle('text', !!textField);
       if(textField){ cur.classList.remove('hot'); return; }
-      if(e.target.closest('a,button,.node,.cell,.pair,.seal,.pk,.icon-btn,.btn,.sw')) cur.classList.add('hot');
+      if(e.target.closest('a,button,.node,.cell,.pair,.seal,.pk,.icon-btn,.btn,.sw,.radarbox,.links .row,.sig')) cur.classList.add('hot');
       else cur.classList.remove('hot');
     },{passive:true});
     document.addEventListener('mousedown',function(){ cur.classList.add('down'); });
