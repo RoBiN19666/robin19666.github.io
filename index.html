@@ -34,6 +34,7 @@
 
 
 
+
 <link rel="icon" href="assets/favicon-nightcity.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-nightcity-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-nightcity-16.png" sizes="16x16" type="image/png">
@@ -433,6 +434,47 @@ button{font-family:inherit}
 .seal-ring{position:absolute;inset:-7px;border:2px solid rgba(255,43,214,.75);border-radius:50%;pointer-events:none;opacity:0}
 @keyframes sealring{0%{transform:scale(.85);opacity:.95}100%{transform:scale(1.75);opacity:0}}
 
+
+/* эффекты */
+.fx-burst{position:absolute;inset:0;z-index:58;pointer-events:none;opacity:0;
+  background:
+    repeating-linear-gradient(0deg,rgba(0,229,255,.16) 0 2px,transparent 2px 5px),
+    linear-gradient(90deg,rgba(255,43,214,.18),transparent 30%,transparent 70%,rgba(0,229,255,.18));
+  mix-blend-mode:screen}
+.fx-burst.on{animation:fxBurst .34s steps(3) both}
+@keyframes fxBurst{
+  0%{opacity:.65;transform:translateX(-7px);clip-path:inset(8% 0 62% 0)}
+  40%{opacity:.4;transform:translateX(5px);clip-path:inset(52% 0 22% 0)}
+  75%{opacity:.25;transform:translateX(-3px);clip-path:inset(28% 0 44% 0)}
+  100%{opacity:0;transform:none;clip-path:inset(0)}
+}
+@keyframes fxFlicker{
+  0%,88%,100%{opacity:1}
+  89%{opacity:.45}
+  90%{opacity:1}
+  93%{opacity:.7}
+  94%{opacity:1}
+}
+@keyframes fxRGB{
+  0%,100%{text-shadow:2px 0 rgba(255,43,214,.35),-2px 0 rgba(0,229,255,.35)}
+  46%{text-shadow:3px 0 rgba(255,43,214,.5),-3px 0 rgba(0,229,255,.5)}
+  48%{text-shadow:6px 0 rgba(255,43,214,.35),-4px 0 rgba(0,229,255,.55)}
+  50%{text-shadow:2px 0 rgba(255,43,214,.35),-2px 0 rgba(0,229,255,.35)}
+}
+@keyframes fxNode{
+  0%,100%{opacity:.55}
+  50%{opacity:1}
+}
+@keyframes fxScan{from{background-position:0 0}to{background-position:0 240px}}
+.maphead h1,.entry h1,.board-head h2,.gtitle h2,.modal h3,.finale h2,.dlg-final h2{
+  animation:fxFlicker 9s infinite, fxRGB 7s infinite;
+}
+.node circle.halo{animation:fxNode 3.6s ease-in-out infinite}
+.node circle.core{animation:fxNode 3.6s ease-in-out infinite}
+.scan{animation:fxScan 9s linear infinite}
+html.no-fx .scan,html.no-fx .fx-burst{display:none!important}
+html.no-fx *{animation:none!important;transition:none!important}
+
 /* диалоги */
 .dialogue{position:absolute;inset:0;z-index:62;display:none;place-items:center;padding:20px;
   background:radial-gradient(70% 60% at 50% 40%,rgba(0,40,60,.55),rgba(3,5,9,.98) 72%),#04060b}
@@ -628,6 +670,7 @@ button{font-family:inherit}
 <div class="app">
   <div class="cursor" id="cursor" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><b></b></div>
   <div class="scan" aria-hidden="true"></div>
+  <div class="fx-burst" id="fxBurst" aria-hidden="true"></div>
   <div class="vig" aria-hidden="true"></div>
 
   <!-- ВХОД -->
@@ -668,6 +711,7 @@ button{font-family:inherit}
         <span class="hud-nodes">узлов <b id="hudNodes">0 / 9</b></span><span class="hud-key">ключ <b id="hudFrags">0 / 9</b></span><span class="hud-grade">ранг <b id="hudGrade">—</b></span>
         <button class="icon-btn" type="button" id="boardBtn">рейтинг</button>
         <button class="icon-btn" type="button" id="finalBtn" hidden>финал</button>
+        <button class="icon-btn" type="button" id="fxBtn" aria-label="Эффекты" aria-pressed="true" title="Эффекты">✦</button>
         <button class="icon-btn" type="button" id="fsBtn" aria-label="Полный экран" title="Полный экран">⛶</button>
         <button class="icon-btn" type="button" id="soundBtn">звук: вкл</button>
         <button class="icon-btn" type="button" id="renameBtn">сменить имя</button>
@@ -1086,6 +1130,24 @@ button{font-family:inherit}
     document.addEventListener('mouseenter',function(){ cur.classList.add('on'); shown=true; });
   })();
 
+
+  /* ---------- эффекты ---------- */
+  var fxReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fxOn = store.get('fx', !fxReduced);
+  function paintFx(){
+    document.documentElement.classList.toggle('no-fx', !fxOn);
+    var b=$('#fxBtn');
+    if(b){ b.textContent = fxOn ? '✦' : '✧'; b.setAttribute('aria-pressed', fxOn ? 'true' : 'false'); }
+  }
+  function fxBurst(){
+    if(!fxOn) return;
+    var el=$('#fxBurst'); if(!el) return;
+    el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  }
+  function setFx(on){ fxOn=!!on; store.set('fx',fxOn); paintFx(); if(fxOn) fxBurst(); }
+  $('#fxBtn').addEventListener('click',function(){ setFx(!fxOn); Sound.ui(); });
+  paintFx();
+
   /* ---------- GitHub: подтягиваем данные о репозиториях ---------- */
   var GH_REPO = {
     '01':'ZapretManager-Desktop','02':'ZapretManager-Android','03':'midipult',
@@ -1433,7 +1495,10 @@ button{font-family:inherit}
       if(seenDlg.indexOf('intro')<0) playDialogue('intro');
     }
   }
+  var lastScreen=null;
   function show(id){
+    if(lastScreen && lastScreen!==id) fxBurst();
+    lastScreen=id;
     ['s-entry','s-map','s-game'].forEach(function(s){ document.getElementById(s).classList.toggle('on',s===id); });
     if(id!=='s-result') document.getElementById('s-result').classList.remove('on');
   }
@@ -1963,6 +2028,7 @@ button{font-family:inherit}
     }
     dlgI=0; dlgDone=onDone;
     $('#dialogue').classList.add('on');
+    fxBurst();
     Sound.dlg();
     dlgRender();
   }
