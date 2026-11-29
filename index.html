@@ -22,6 +22,7 @@
 
 
 
+
 <link rel="icon" href="assets/favicon-nightcity.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-nightcity-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-nightcity-16.png" sizes="16x16" type="image/png">
@@ -1342,7 +1343,7 @@ button{font-family:inherit}
     $$('.node').forEach(function(g){ var id2=g.dataset.node; g.classList.toggle('done', frags.indexOf(id2)>=0); });
     var hf=$('#hudFrags'); if(hf) hf.textContent = frags.length + ' / 9';
     var fb=$('#finalBtn'); if(fb) fb.hidden = frags.length<9;
-    var mp=$('#mprog'); if(mp) mp.textContent='пройдено '+opened+' / 9 · осталось '+(9-opened);
+    var mp=$('#mprog'); if(mp) mp.textContent='пройдено '+opened+' / 9 · осталось '+(9-opened)+' · ранг '+ag.letter;
     $('#statRank').textContent = rank(player.score);
     var ag=avgGrade();
     $('#hudGrade').textContent = ag.n ? (ag.letter+' '+ag.v.toFixed(1)) : '—';
