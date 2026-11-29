@@ -43,6 +43,7 @@
 
 
 
+
 <link rel="icon" href="assets/favicon-nightcity.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-nightcity-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-nightcity-16.png" sizes="16x16" type="image/png">
@@ -1338,6 +1339,11 @@ html.no-fx *{animation:none!important;transition:none!important}
 
   /* ---------- город ---------- */
   var world = $('#world'), nodesLayer = $('#nodesLayer');
+  var TRAFFIC_LIGHTS = [
+    {x:740,y:640,off:0},{x:900,y:300,off:3},{x:1240,y:200,off:6},
+    {x:1120,y:700,off:9},{x:620,y:700,off:2},{x:380,y:800,off:5},
+    {x:220,y:720,off:8},{x:980,y:800,off:11},{x:740,y:400,off:1}
+  ];
   var seed = 19666;
   function rnd(){ seed = (seed*1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
 
@@ -1477,8 +1483,25 @@ html.no-fx *{animation:none!important;transition:none!important}
       'M980 860 L740 860 L740 400 L620 400 L620 320'
     ];
     window.ROAD_PATHS=routes.slice();
+    var roadLayer=el('g',{class:'roads'});
     routes.forEach(function(d){
-      el('path',{d:d,fill:'none',stroke:'rgba(255,184,77,.45)','stroke-width':1.5,'stroke-dasharray':'5 7'});
+      el('path',{d:d,fill:'none',stroke:'rgba(0,0,0,.55)','stroke-width':22,'stroke-linecap':'round','stroke-linejoin':'round',transform:'translate(3 4)'},roadLayer);
+      el('path',{d:d,fill:'none',stroke:'rgba(0,229,255,.18)','stroke-width':20,'stroke-linecap':'round','stroke-linejoin':'round'},roadLayer);
+      el('path',{d:d,fill:'none',stroke:'#05080d','stroke-width':18,'stroke-linecap':'round','stroke-linejoin':'round'},roadLayer);
+      el('path',{d:d,fill:'none',stroke:'#1a2734','stroke-width':15,'stroke-linecap':'round','stroke-linejoin':'round'},roadLayer);
+      el('path',{d:d,fill:'none',stroke:'#0b1118','stroke-width':12,'stroke-linecap':'round','stroke-linejoin':'round'},roadLayer);
+      el('path',{d:d,fill:'none',stroke:'rgba(255,184,77,.38)','stroke-width':1,'stroke-dasharray':'2 5'},roadLayer);
+      el('path',{d:d,fill:'none',stroke:'rgba(255,209,102,.72)','stroke-width':1.2,'stroke-dasharray':'6 7'},roadLayer);
+    });
+    var lightLayer=el('g',{class:'lights'});
+    TRAFFIC_LIGHTS.forEach(function(l){
+      var g=el('g',{transform:'translate('+l.x+' '+l.y+')'},lightLayer);
+      el('rect',{x:-2.8,y:-22,width:5.6,height:22,rx:1,fill:'#060a0f',stroke:'rgba(0,229,255,.35)','stroke-width':.7},g);
+      l.lamps={
+        red:el('circle',{cx:0,cy:-18,r:3.1,fill:'rgba(255,43,214,.25)'},g),
+        yellow:el('circle',{cx:0,cy:-12,r:3.1,fill:'rgba(255,184,77,.25)'},g),
+        green:el('circle',{cx:0,cy:-6,r:3.1,fill:'#39e6a0'},g)
+      };
     });
 
     /* подписи районов */
@@ -1509,7 +1532,7 @@ html.no-fx *{animation:none!important;transition:none!important}
 
   var trafficGround=document.createElementNS('http://www.w3.org/2000/svg','g');
   trafficGround.id='trafficGround'; trafficGround.setAttribute('pointer-events','none');
-  world.insertBefore(trafficGround, world.firstChild);
+  world.appendChild(trafficGround);
   var trafficAir=document.createElementNS('http://www.w3.org/2000/svg','g');
   trafficAir.id='trafficAir'; trafficAir.setAttribute('pointer-events','none');
   world.appendChild(trafficAir);
@@ -1520,6 +1543,19 @@ html.no-fx *{animation:none!important;transition:none!important}
     if(attrs) Object.keys(attrs).forEach(function(k){ n.setAttribute(k,attrs[k]); });
     if(parent) parent.appendChild(n);
     return n;
+  }
+  function lightState(l,t){
+    var ph=((t/1000)+(l.off||0))%14;
+    return ph<7?'green':(ph<9?'yellow':'red');
+  }
+  function paintLights(t){
+    TRAFFIC_LIGHTS.forEach(function(l){
+      if(!l.lamps) return;
+      var st=lightState(l,t);
+      l.lamps.red.setAttribute('fill', st==='red'?'#ff2bd6':'rgba(255,43,214,.2)');
+      l.lamps.yellow.setAttribute('fill', st==='yellow'?'#ffb84d':'rgba(255,184,77,.2)');
+      l.lamps.green.setAttribute('fill', st==='green'?'#39e6a0':'rgba(57,230,160,.2)');
+    });
   }
   function initTraffic(){
     cancelAnimationFrame(trafficRaf); trafficRaf=0; trafficLast=0;
@@ -1537,7 +1573,7 @@ html.no-fx *{animation:none!important;transition:none!important}
       var car={
         type:'car', path:pth[i%pth.length], d:Math.random()*pth[i%pth.length].len,
         dir:(i%2?1:-1), speed:(18+Math.random()*26)*cfg.speed,
-        lane:(i%2?1:-1)*3.2, color:colors[i%colors.length]
+        lane:3.8, color:colors[i%colors.length]
       };
       var cg=svgNode('g',{},trafficGround);
       svgNode('line',{x1:-13,y1:0,x2:-6,y2:0,stroke:car.color,'stroke-width':2,opacity:.4},cg);
@@ -1548,11 +1584,21 @@ html.no-fx *{animation:none!important;transition:none!important}
     }
     for(var j=0;j<cfg.drones;j++){
       var g=svgNode('g',{},trafficAir);
-      svgNode('circle',{r:7,fill:'none',stroke:colors[j%4],'stroke-width':1.2,opacity:.6},g);
-      svgNode('circle',{r:2.8,fill:colors[j%4],opacity:.95},g);
-      svgNode('circle',{cx:0,cy:0,r:7,fill:'none',stroke:colors[j%4],'stroke-width':.6,opacity:.25},g);
+      var col=colors[j%4];
+      var arms=[[-6,-6],[6,-6],[-6,6],[6,6]];
+      arms.forEach(function(a){ svgNode('line',{x1:0,y1:0,x2:a[0],y2:a[1],stroke:col,'stroke-width':1,opacity:.5},g); });
+      svgNode('rect',{x:-2.6,y:-2.6,width:5.2,height:5.2,rx:1.2,fill:'#0a1017',stroke:col,'stroke-width':.9},g);
+      svgNode('circle',{r:1.5,fill:'#fff',opacity:.95},g);
+      var rotors=[];
+      arms.forEach(function(a){
+        var rg=svgNode('g',{transform:'translate('+a[0]+' '+a[1]+')'},g);
+        svgNode('circle',{r:4.4,fill:'none',stroke:col,'stroke-width':.9,opacity:.65},rg);
+        svgNode('line',{x1:-4,y1:0,x2:4,y2:0,stroke:col,'stroke-width':1.2,opacity:.9},rg);
+        rotors.push({el:rg,x:a[0],y:a[1]});
+      });
       var drone={type:'drone',x:Math.random()*1440,y:Math.random()*900,tx:Math.random()*1440,ty:Math.random()*900,
-        speed:(16+Math.random()*22)*cfg.speed, phase:Math.random()*6.28, color:colors[j%4], el:g};
+        speed:(16+Math.random()*22)*cfg.speed, phase:Math.random()*6.28, rotor:Math.random()*6.28,
+        color:col, rotors:rotors, el:g};
       trafficItems.push(drone);
     }
     if(trafficItems.length) trafficRaf=requestAnimationFrame(trafficTick);
@@ -1564,18 +1610,35 @@ html.no-fx *{animation:none!important;transition:none!important}
     if(!document.getElementById('s-map').classList.contains('on')){ trafficRaf=0; return; }
     var dt=trafficLast?Math.min(.05,(t-trafficLast)/1000):0;
     trafficLast=t;
+    paintLights(t);
     for(var i=0;i<trafficItems.length;i++){
       var it=trafficItems[i];
       if(it.type==='car'){
-        it.d+=it.speed*dt*it.dir;
         var len=it.path.len;
-        if(it.d<0) it.d+=len; if(it.d>len) it.d-=len;
         var p=it.path.p.getPointAtLength(it.d);
         var p2=it.path.p.getPointAtLength((it.d+2)%len);
         var ang=Math.atan2(p2.y-p.y,p2.x-p.x)*180/Math.PI;
         if(it.dir<0) ang+=180;
         var rad=ang*Math.PI/180;
-        var nx=-Math.sin(rad)*it.lane, ny=Math.cos(rad)*it.lane;
+        var cos=Math.cos(rad), sin=Math.sin(rad);
+        var stop=false;
+        for(var li=0;li<TRAFFIC_LIGHTS.length;li++){
+          var L=TRAFFIC_LIGHTS[li];
+          var lx=L.x-p.x, ly=L.y-p.y;
+          var ld=Math.hypot(lx,ly);
+          if(ld<34){
+            var ahead=lx*cos+ly*sin;
+            if(ahead>4 && ahead<30 && lightState(L,t)==='red'){ stop=true; break; }
+          }
+        }
+        if(!stop){ it.d+=it.speed*dt*it.dir; }
+        if(it.d<0) it.d+=len; if(it.d>len) it.d-=len;
+        p=it.path.p.getPointAtLength(it.d);
+        p2=it.path.p.getPointAtLength((it.d+2)%len);
+        ang=Math.atan2(p2.y-p.y,p2.x-p.x)*180/Math.PI;
+        if(it.dir<0) ang+=180;
+        rad=ang*Math.PI/180; cos=Math.cos(rad); sin=Math.sin(rad);
+        var nx=-sin*it.lane, ny=cos*it.lane;
         it.el.setAttribute('transform','translate('+(p.x+nx)+' '+(p.y+ny)+') rotate('+ang+')');
       } else {
         var dx=it.tx-it.x, dy=it.ty-it.y, dist=Math.hypot(dx,dy);
@@ -1584,6 +1647,11 @@ html.no-fx *{animation:none!important;transition:none!important}
         it.phase+=dt*2.2;
         var bob=Math.sin(it.phase)*2.2;
         it.el.setAttribute('transform','translate('+it.x+' '+(it.y+bob)+')');
+        it.rotor+=dt*26;
+        for(var ri=0;ri<it.rotors.length;ri++){
+          var r=it.rotors[ri];
+          r.el.setAttribute('transform','translate('+r.x+' '+r.y+') rotate('+(it.rotor*(ri%2?1:-1))+')');
+        }
       }
     }
     trafficRaf=requestAnimationFrame(trafficTick);
