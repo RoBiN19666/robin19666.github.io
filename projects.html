@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Проекты RoBiN19666 — Night City</title>
+<meta name="description" content="Проекты RoBiN19666: Zapret Manager для Windows и Android, MidiPult для Яндекс Станции Миди, OlympClock, School Journal, link-audit и greeting-card. Описания, возможности и ссылки на GitHub.">
+<meta name="author" content="RoBiN19666">
+<meta name="robots" content="index,follow">
+<!-- Google Search Console: <meta name="google-site-verification" content="..."> -->
+<!-- Яндекс Вебмастер: <meta name="yandex-verification" content="..."> -->
+<link rel="canonical" href="https://robin19666.github.io/projects.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Night City">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Проекты RoBiN19666 — Night City">
+<meta property="og:description" content="Zapret Manager, MidiPult, OlympClock, School Journal и другие проекты: описания, возможности и ссылки на GitHub.">
+<meta property="og:url" content="https://robin19666.github.io/projects.html">
+<meta property="og:image" content="https://robin19666.github.io/assets/og-nightcity.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Проекты RoBiN19666 — Night City">
+<meta name="twitter:description" content="Zapret Manager, MidiPult, OlympClock, School Journal и другие проекты: описания, возможности и ссылки на GitHub.">
+<meta name="twitter:image" content="https://robin19666.github.io/assets/og-nightcity.png">
+<link rel="icon" href="assets/favicon-nightcity.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-nightcity-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="assets/favicon-nightcity-16.png" sizes="16x16" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon-nightcity.png">
+<meta name="theme-color" content="#05070c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#04060b; --cyan:#00e5ff; --mag:#ff2bd6; --lime:#b6ff3b;
+    --text:#e8f6ff; --dim:#7d97a8; --line:rgba(0,229,255,.18); --panel:rgba(7,12,19,.9);
+    --f:"Manrope",system-ui,sans-serif; --m:"JetBrains Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:
+      radial-gradient(70% 50% at 85% 0%,rgba(255,43,214,.07),transparent 65%),
+      radial-gradient(60% 45% at 10% 10%,rgba(0,229,255,.06),transparent 65%),
+      var(--bg);
+    color:var(--text);font-family:var(--f);line-height:1.6;
+  }
+  a{color:var(--cyan);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+  header{padding:28px 0 10px;border-bottom:1px solid var(--line)}
+  .crumb{font-family:var(--m);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+  .crumb a{color:var(--dim)}
+  .crumb a:hover{color:var(--cyan)}
+  h1{font-size:clamp(34px,5vw,64px);line-height:.95;letter-spacing:-.04em;text-transform:uppercase;margin:18px 0 12px;font-weight:800}
+  h1 span{color:var(--cyan)}
+  .intro{max-width:72ch;color:#b9d3e0;font-size:15px;margin:0 0 22px}
+  .intro b{color:#fff;font-weight:600}
+  .note{font-family:var(--m);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:0 0 26px}
+  main{padding:26px 0 40px}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  article{
+    position:relative;background:linear-gradient(180deg,rgba(9,16,25,.96),rgba(6,10,17,.96));
+    border:1px solid var(--line);padding:20px 20px 18px;
+  }
+  article::before{content:"";position:absolute;left:-1px;top:-1px;width:10px;height:10px;border-left:2px solid var(--cyan);border-top:2px solid var(--cyan)}
+  article::after{content:"";position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-right:2px solid var(--mag);border-bottom:2px solid var(--mag)}
+  .num{font-family:var(--m);font-size:9px;letter-spacing:.24em;color:var(--dim)}
+  h2{font-size:23px;line-height:1.15;margin:6px 0 4px;letter-spacing:-.02em;font-weight:800}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+  .chip{font-family:var(--m);font-size:8px;letter-spacing:.08em;text-transform:uppercase;color:#9fc4d6;border:1px solid var(--line);padding:3px 6px}
+  .chip.lime{color:var(--lime);border-color:rgba(182,255,59,.3)}
+  article p{font-size:13px;color:#b9d3e0;margin:0 0 10px}
+  .feat{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:4px}
+  .feat li{font-size:12px;color:#a9c2d4;padding-left:14px;position:relative}
+  .feat li::before{content:"▸";position:absolute;left:0;color:var(--cyan)}
+  .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+  .btn{font-family:var(--m);font-size:9px;letter-spacing:.12em;text-transform:uppercase;padding:8px 11px;border:1px solid var(--line);color:var(--cyan)}
+  .btn:hover{background:rgba(0,229,255,.08);text-decoration:none;border-color:var(--cyan)}
+  .btn.primary{border-color:var(--mag);color:#ffd8f6;background:rgba(255,43,214,.1)}
+  .btn.primary:hover{background:rgba(255,43,214,.2)}
+  footer{border-top:1px solid var(--line);padding:22px 0 30px;font-family:var(--m);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
+  footer a{color:var(--dim)}
+  footer a:hover{color:var(--cyan)}
+  @media (max-width:860px){
+    .grid{grid-template-columns:1fr}
+    h1{font-size:38px}
+    article{padding:16px}
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "@id": "https://robin19666.github.io/projects.html#page",
+      "url": "https://robin19666.github.io/projects.html",
+      "name": "Проекты RoBiN19666",
+      "inLanguage": "ru",
+      "isPartOf": {"@id": "https://robin19666.github.io/#website"},
+      "about": {"@id": "https://robin19666.github.io/#person"},
+      "breadcrumb": {"@id": "https://robin19666.github.io/projects.html#breadcrumb"},
+      "mainEntity": {"@id": "https://robin19666.github.io/projects.html#projects"}
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://robin19666.github.io/projects.html#breadcrumb",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Night City", "item": "https://robin19666.github.io/"},
+        {"@type": "ListItem", "position": 2, "name": "Проекты", "item": "https://robin19666.github.io/projects.html"}
+      ]
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://robin19666.github.io/projects.html#projects",
+      "name": "Проекты RoBiN19666",
+      "numberOfItems": 9,
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "item": {
+          "@type": "SoftwareApplication",
+          "name": "Zapret Manager",
+          "description": "Графическая оболочка для обхода DPI: zapret, стратегии Flowseal и TG WS Proxy в одном приложении для Windows.",
+          "url": "https://github.com/RoBiN19666/ZapretManager-Desktop",
+          "codeRepository": "https://github.com/RoBiN19666/ZapretManager-Desktop",
+          "applicationCategory": "UtilitiesApplication",
+          "operatingSystem": "Windows 10, Windows 11",
+          "programmingLanguage": "Rust",
+          "license": "https://github.com/RoBiN19666/ZapretManager-Desktop/blob/main/LICENSE",
+          "isAccessibleForFree": true,
+          "sameAs": ["https://github.com/RoBiN19666/ZapretManager-Desktop"],
+          "author": {"@type": "Person", "name": "RoBiN19666", "url": "https://github.com/RoBiN19666"}
+        }},
+        {"@type": "ListItem", "position": 2, "item": {
+          "@type": "SoftwareApplication",
+          "name": "Zapret Manager Android",
+          "description": "Обход DPI для Android без root: byedpi, hev-socks5-tunnel и локальный MTProto-прокси для Telegram.",
+          "url": "https://github.com/RoBiN19666/ZapretManager-Android",
+          "codeRepository": "https://github.com/RoBiN19666/ZapretManager-Android",
+          "applicationCategory": "UtilitiesApplication",
+          "operatingSystem": "Android 8+",
+          "programmingLanguage": "Kotlin",
+          "license": "https://github.com/RoBiN19666/ZapretManager-Android/blob/main/LICENSE",
+          "isAccessibleForFree": true,
+          "sameAs": ["https://github.com/RoBiN19666/ZapretManager-Android"],
+          "author": {"@type": "Person", "name": "RoBiN19666", "url": "https://github.com/RoBiN19666"}
+        }},
+        {"@type": "ListItem", "position": 3, "item": {
+          "@type": "SoftwareApplication",
+          "name": "MidiPult",
+          "description": "Локальная веб-панель для рутованной Яндекс Станции Миди: дисплей, LED-кольцо, плеер, нейросеть и сценарии.",
+          "url": "https://github.com/RoBiN19666/midipult",
+          "codeRepository": "https://github.com/RoBiN19666/midipult",
+          "applicationCategory": "MultimediaApplication",
+          "operatingSystem": "Яндекс Станция Миди (root), Linux",
+          "programmingLanguage": "HTML, JavaScript, Python",
+          "license": "https://github.com/RoBiN19666/midipult/blob/main/LICENSE",
+          "isAccessibleForFree": true,
+          "sameAs": ["https://github.com/RoBiN19666/midipult"],
+          "author": {"@type": "Person", "name": "RoBiN19666", "url": "https://github.com/RoBiN19666"}
+        }},
+        {"@type": "ListItem", "position": 4, "item": {
+          "@type": "SoftwareApplication",
+          "name": "MidiPult Windows",
+          "description": "Windows-оболочка MidiPult: поиск станций по UDP, панель в WebView2, портативный режим и установщик без прав администратора.",
+          "url": "https://github.com/RoBiN19666/midipult-windows",
+          "codeRepository": "https://github.com/RoBiN19666/midipult-windows",
+          "applicationCategory": "UtilitiesApplication",
+          "operatingSystem": "Windows 10, Windows 11",
+          "programmingLanguage": "Python",
+          "license": "https://github.com/RoBiN19666/midipult-windows/blob/main/LICENSE",
+          "isAccessibleForFree": true,
+          "sameAs": ["https://github.com/RoBiN19666/midipult-windows"],
+          "author": {"@type": "Person", "name": "RoBiN19666", "url": "https://github.com/RoBiN19666"}
+        }},
+        {"@type": "ListItem", "position": 5, "item": {
+          "@type": "SoftwareApplication",
+          "name": "MidiPult Android",
+          "description": "Пульт для Яндекс Станции Миди в кармане: поиск станций, PIN, переименование и отдельное обновление APK.",
+          "url": "https://github.com/RoBiN19666/midipult-android",
+          "codeRepository": "https://github.com/RoBiN19666/midipult-android",
+          "applicationCategory": "UtilitiesApplication",
+          "operatingSystem": "Android",
+          "programmingLanguage": "Java",
+          "license": "https://github.com/RoBiN19666/midipult-android/blob/main/LICENSE",
+          "isAccessibleForFree": true,
+          "sameAs": ["https://github.com/RoBiN19666/midipult-android"],
+          "author": {"@type": "Person", "name": "RoBiN19666", "url": "https://github.com/RoBiN19666"}
+        }},
+        {"@type": "ListItem", "position": 6, "item": {
+          "@type": "SoftwareApplication",
+          "name": "OlympClock",
+          "description": "Часы и таймер для олимпиад: один HTML-файл, работает без интернета, расписание, обратный отсчёт и аудирование.",
+          "url": "https://github.com/RoBiN19666/olymp-clock",
+          "codeRepository": "https://github.com/RoBiN19666/olymp-clock",
+          "applicationCategory": "EducationalApplication",
+          "operatingSystem": "Любая ОС с браузером, Android",
+          "programmingLanguage": "HTML, JavaScript",
+          "license": "https://github.com/RoBiN19666/olymp-clock/blob/main/LICENSE",
+          "isAccessibleForFree": true,
+          "sameAs": ["https://github.com/RoBiN19666/olymp-clock", "https://robin19666.github.io/olymp-clock/"],
+          "author": {"@type": "Person", "name": "RoBiN19666", "url": "https://github.com/RoBiN19666"}
+        }},
+        {"@type": "ListItem", "position": 7, "item": {
+          "@type": "SoftwareApplication",
+          "name": "School Journal",
+          "description": "Электронный журнал посещаемости: расписание, темы, отсутствия и подмены, конкурсы, выгрузки в Excel и PNG.",
+          "url": "https://github.com/RoBiN19666/school-journal",
+          "codeRepository": "https://github.com/RoBiN19666/school-journal",
+          "applicationCategory": "EducationalApplication",
+          "operatingSystem": "Linux, Docker",
+          "programmingLanguage": "Python, Django",
+          "license": "https://github.com/RoBiN19666/school-journal/blob/main/LICENSE",
+          "isAccessibleForFree": true,
+          "sameAs": ["https://github.com/RoBiN19666/school-journal"],
+          "author": {"@type": "Person", "name": "RoBiN19666", "url": "https://github.com/RoBiN19666"}
+        }},
+        {"@type": "ListItem", "position": 8, "item": {
+          "@type": "SoftwareApplication",
+          "name": "link-audit",
+          "description": "Аудит ссылок: обход sitemap и страниц, HTTP-статусы, поиск битых ссылок, отчёт в Excel или CSV.",
+          "url": "https://github.com/RoBiN19666/link-audit",
+          "codeRepository": "https://github.com/RoBiN19666/link-audit",
+          "applicationCategory": "DeveloperApplication",
+          "operatingSystem": "Windows, Linux, macOS",
+          "programmingLanguage": "Python",
+          "license": "https://github.com/RoBiN19666/link-audit/blob/main/LICENSE",
+          "isAccessibleForFree": true,
+          "sameAs": ["https://github.com/RoBiN19666/link-audit"],
+          "author": {"@type": "Person", "name": "RoBiN19666", "url": "https://github.com/RoBiN19666"}
+        }},
+        {"@type": "ListItem", "position": 9, "item": {
+          "@type": "SoftwareApplication",
+          "name": "greeting-card",
+          "description": "Открытка-игра: терминал, экзамен и зачётка вместо обычных пожеланий, конфетти и CRT-финал.",
+          "url": "https://github.com/RoBiN19666/greeting-card",
+          "codeRepository": "https://github.com/RoBiN19666/greeting-card",
+          "applicationCategory": "EntertainmentApplication",
+          "operatingSystem": "Любая ОС с браузером",
+          "programmingLanguage": "HTML, CSS, JavaScript",
+          "license": "https://github.com/RoBiN19666/greeting-card/blob/main/LICENSE",
+          "isAccessibleForFree": true,
+          "sameAs": ["https://github.com/RoBiN19666/greeting-card", "https://robin19666.github.io/greeting-card/"],
+          "author": {"@type": "Person", "name": "RoBiN19666", "url": "https://github.com/RoBiN19666"}
+        }}
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <nav class="crumb" aria-label="Хлебные крошки"><a href="/">Night City</a> / Проекты</nav>
+    <h1>ПРОЕКТЫ <span>ROBIN19666</span></h1>
+    <p class="intro">Девять проектов: обход DPI для Windows и Android, панель для Яндекс Станции Миди, часы для олимпиад, школьный журнал, аудит ссылок и открытка-игра. Ниже — что делает каждый проект, его возможности и ссылки на исходники и демонстрации.</p>
+    <p class="note">Обычная текстовая версия · без игр и регистрации</p>
+  </header>
+
+  <main>
+    <div class="grid">
+
+      <article id="zapret-manager">
+        <div class="num">01 · СЕТЬ</div>
+        <h2>Zapret Manager</h2>
+        <div class="chips"><span class="chip">Rust</span><span class="chip">Windows 10/11</span><span class="chip lime">MIT</span></div>
+        <p>Графическая оболочка для обхода DPI: один exe, который находит установку zapret, поднимает стратегии Flowseal и запускает TG WS Proxy. Ведёт списки доменов, следит за обновлениями и умеет работать без прав администратора на старте.</p>
+        <ul class="feat">
+          <li>Запуск и остановка стратегий, служба Windows</li>
+          <li>Автоподбор стратегий и сохранение своих</li>
+          <li>Списки доменов, IPset и hosts, сторож DNS</li>
+          <li>Доктор сайта: DNS → TCP → TLS → HTTP</li>
+          <li>Тихий TG WS Proxy и автозапуск</li>
+          <li>Обновление zapret и самого менеджера</li>
+        </ul>
+        <div class="links">
+          <a class="btn primary" href="https://github.com/RoBiN19666/ZapretManager-Desktop" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn" href="https://github.com/RoBiN19666/ZapretManager-Desktop/releases/latest" target="_blank" rel="noopener">Релизы</a>
+          <a class="btn" href="https://github.com/RoBiN19666/ZapretManager-Desktop#readme" target="_blank" rel="noopener">Инструкция</a>
+        </div>
+      </article>
+
+      <article id="zapret-android">
+        <div class="num">02 · СЕТЬ</div>
+        <h2>Zapret Manager Android</h2>
+        <div class="chips"><span class="chip">Kotlin</span><span class="chip">Android 8+</span><span class="chip lime">GPL-3.0</span></div>
+        <p>Тот же обход в кармане: byedpi и hev-socks5-tunnel плюс локальный MTProto-прокси для Telegram в одном приложении. Не требует root, поддерживает профили Wi-Fi и оператора.</p>
+        <ul class="feat">
+          <li>Ускорение соединения без root</li>
+          <li>Локальный MTProto-прокси для Telegram</li>
+          <li>Профили Wi-Fi и мобильного оператора</li>
+          <li>Три APK под разные архитектуры</li>
+          <li>Обновление прямо из приложения</li>
+        </ul>
+        <div class="links">
+          <a class="btn primary" href="https://github.com/RoBiN19666/ZapretManager-Android" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn" href="https://github.com/RoBiN19666/ZapretManager-Android/releases/latest" target="_blank" rel="noopener">Релизы</a>
+        </div>
+      </article>
+
+      <article id="midipult">
+        <div class="num">03 · УСТРОЙСТВА</div>
+        <h2>MidiPult</h2>
+        <div class="chips"><span class="chip">HTML + Python CGI</span><span class="chip">Яндекс Станция Миди</span><span class="chip lime">MIT</span></div>
+        <p>Локальная веб-панель для рутованной Станции Миди: дисплей, LED-кольцо, плеер и Яндекс Музыка, будильники, нейросеть (OpenAI, Claude), VPN и сценарии. Работает на lighttpd и Python CGI прямо на колонке, без отдельного сервера.</p>
+        <ul class="feat">
+          <li>Анимации дисплея и LED-кольца</li>
+          <li>Плеер, Яндекс Музыка, радио</li>
+          <li>Будильники и голосовые команды</li>
+          <li>Нейросеть: OpenAI и Claude</li>
+          <li>VPN, IPv6 и сценарии</li>
+          <li>Установщик с проверкой зависимостей</li>
+        </ul>
+        <div class="links">
+          <a class="btn primary" href="https://github.com/RoBiN19666/midipult" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn" href="https://github.com/RoBiN19666/midipult#readme" target="_blank" rel="noopener">Инструкция</a>
+        </div>
+      </article>
+
+      <article id="midipult-windows">
+        <div class="num">04 · УСТРОЙСТВА</div>
+        <h2>MidiPult Windows</h2>
+        <div class="chips"><span class="chip">Python + WebView2</span><span class="chip">Windows</span><span class="chip lime">MIT</span></div>
+        <p>Windows-оболочка MidiPult: находит станции по UDP, открывает панель в WebView2 в одном окне. Поддерживает портативный режим и установку без прав администратора.</p>
+        <ul class="feat">
+          <li>Поиск станций по UDP</li>
+          <li>Панель в WebView2 в одном окне</li>
+          <li>Портативный режим</li>
+          <li>Установщик без прав администратора</li>
+          <li>Обновление панели без пересборки</li>
+        </ul>
+        <div class="links">
+          <a class="btn primary" href="https://github.com/RoBiN19666/midipult-windows" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn" href="https://github.com/RoBiN19666/midipult-windows/releases/latest" target="_blank" rel="noopener">Релизы</a>
+        </div>
+      </article>
+
+      <article id="midipult-android">
+        <div class="num">05 · УСТРОЙСТВА</div>
+        <h2>MidiPult Android</h2>
+        <div class="chips"><span class="chip">Java</span><span class="chip">Android</span><span class="chip lime">MIT</span></div>
+        <p>Пульт для Станции Миди в кармане: поиск станций, PIN и переименование, интерфейс загружается с колонки, а APK обновляется отдельно.</p>
+        <ul class="feat">
+          <li>Поиск станций в сети</li>
+          <li>PIN и переименование устройств</li>
+          <li>Интерфейс грузится с колонки</li>
+          <li>Отдельное обновление APK</li>
+        </ul>
+        <div class="links">
+          <a class="btn primary" href="https://github.com/RoBiN19666/midipult-android" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn" href="https://github.com/RoBiN19666/midipult-android/releases/latest" target="_blank" rel="noopener">Релизы</a>
+        </div>
+      </article>
+
+      <article id="olympclock">
+        <div class="num">06 · ВРЕМЯ</div>
+        <h2>OlympClock</h2>
+        <div class="chips"><span class="chip">HTML + JS</span><span class="chip">Офлайн</span><span class="chip lime">MIT</span></div>
+        <p>Часы и таймер для олимпиад: один HTML-файл, который работает без интернета. Расписание, обратный отсчёт, аудирование и часовые пояса — на любой доске или ноутбуке.</p>
+        <ul class="feat">
+          <li>Работает офлайн, без сети</li>
+          <li>Расписание и обратный отсчёт</li>
+          <li>Звук и аудирование</li>
+          <li>Часовые пояса</li>
+          <li>APK для устройств без браузера</li>
+        </ul>
+        <div class="links">
+          <a class="btn primary" href="https://github.com/RoBiN19666/olymp-clock" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn" href="https://robin19666.github.io/olymp-clock/" target="_blank" rel="noopener">Демо</a>
+          <a class="btn" href="https://github.com/RoBiN19666/olymp-clock#readme" target="_blank" rel="noopener">Инструкция</a>
+        </div>
+      </article>
+
+      <article id="school-journal">
+        <div class="num">07 · БУМАГИ</div>
+        <h2>School Journal</h2>
+        <div class="chips"><span class="chip">Django 5</span><span class="chip">PostgreSQL 16</span><span class="chip">Docker</span><span class="chip lime">MIT</span></div>
+        <p>Электронный журнал посещаемости для образовательной организации: расписание, темы занятий, отсутствия и подмены преподавателей, конкурсы. Выгрузки в Excel и PNG, русский и английский интерфейс, установка одной командой Docker.</p>
+        <ul class="feat">
+          <li>Посещаемость и подмены</li>
+          <li>Расписание и темы занятий</li>
+          <li>Выгрузки в Excel и PNG</li>
+          <li>Русский и английский интерфейс</li>
+          <li>Docker-установка одной командой</li>
+        </ul>
+        <div class="links">
+          <a class="btn primary" href="https://github.com/RoBiN19666/school-journal" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn" href="https://github.com/RoBiN19666/school-journal#readme" target="_blank" rel="noopener">Инструкция</a>
+        </div>
+      </article>
+
+      <article id="link-audit">
+        <div class="num">08 · ССЫЛКИ</div>
+        <h2>link-audit</h2>
+        <div class="chips"><span class="chip">Python</span><span class="chip">Кроссплатформенно</span><span class="chip lime">MIT</span></div>
+        <p>Аудит ссылок: обходит sitemap и страницы, собирает HTTP-статусы, находит битые ссылки и отдаёт отчёт в Excel или CSV. Проверка до того, как битую ссылку увидит клиент.</p>
+        <ul class="feat">
+          <li>Обход sitemap и страниц</li>
+          <li>HTTP-статусы и редиректы</li>
+          <li>Отчёт в Excel и CSV</li>
+          <li>Запуск из командной строки</li>
+        </ul>
+        <div class="links">
+          <a class="btn primary" href="https://github.com/RoBiN19666/link-audit" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn" href="https://github.com/RoBiN19666/link-audit#readme" target="_blank" rel="noopener">Инструкция</a>
+        </div>
+      </article>
+
+      <article id="greeting-card">
+        <div class="num">09 · ФОРМА</div>
+        <h2>greeting-card</h2>
+        <div class="chips"><span class="chip">Vanilla JS</span><span class="chip">Браузер</span><span class="chip lime">MIT</span></div>
+        <p>Открытка-игра: терминал, экзамен и зачётка вместо обычных пожеланий, конфетти и CRT-финал. Один HTML-файл, который досматривают до конца.</p>
+        <ul class="feat">
+          <li>Терминал и экзамен</li>
+          <li>Зачётка и финальная сцена</li>
+          <li>Конфетти и CRT-эффект</li>
+          <li>Один HTML-файл</li>
+        </ul>
+        <div class="links">
+          <a class="btn primary" href="https://github.com/RoBiN19666/greeting-card" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn" href="https://robin19666.github.io/greeting-card/" target="_blank" rel="noopener">Демо</a>
+        </div>
+      </article>
+
+    </div>
+  </main>
+
+  <footer>
+    <div><a href="/">← Вернуться в Night City</a></div>
+    <div>Автор: <a href="https://github.com/RoBiN19666" target="_blank" rel="noopener">RoBiN19666</a> · 2026 · MIT</div>
+  </footer>
+</div>
+</body>
+</html>

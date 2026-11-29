@@ -9,7 +9,7 @@
 **Интерактивное портфолио в неоновом городе.**
 Девять узлов. Девять игр. Один ключ.
 
-[**Открыть сайт →**](https://robin19666.github.io/) &nbsp;·&nbsp; [Профиль GitHub](https://github.com/RoBiN19666) &nbsp;·&nbsp; [Рейтинг](https://robin19666.github.io/)
+[**Открыть сайт →**](https://robin19666.github.io/) &nbsp;·&nbsp; [Проекты](https://robin19666.github.io/projects.html) &nbsp;·&nbsp; [Профиль GitHub](https://github.com/RoBiN19666) &nbsp;·&nbsp; [Рейтинг](https://robin19666.github.io/)
 
 ![HTML](https://img.shields.io/badge/HTML-1%20файл-00e5ff?style=flat-square)
 ![JS](https://img.shields.io/badge/JavaScript-vanilla-ff2bd6?style=flat-square)
@@ -72,7 +72,11 @@
 
 ```
 .
-├─ index.html          # сайт целиком
+├─ index.html          # игра-портфолио
+├─ projects.html       # текстовая версия проектов для поиска
+├─ sitemap.xml
+├─ robots.txt
+├─ SEO.md              # как подключить Search Console и Яндекс Вебмастер
 ├─ assets/             # фавиконы, OG-картинка, превью карты
 ├─ leaderboard.json    # глобальный рейтинг (обновляет Worker)
 ├─ README.md
