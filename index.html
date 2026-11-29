@@ -57,6 +57,7 @@
 
 
 
+
 <link rel="icon" href="assets/favicon-nightcity.svg?v=6" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-nightcity-32.png?v=6" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-nightcity-16.png?v=6" sizes="16x16" type="image/png">
@@ -1574,7 +1575,7 @@ html.no-fx *{animation:none!important;transition:none!important}
           var lamps;
           if(c.axis==='h'){
             el('rect',{x:-11,y:-4,width:22,height:8,rx:1.2,fill:'#060a0f',stroke:'rgba(0,229,255,.35)','stroke-width':.6},hg);
-            var rx=c.dir>0?-7:7;
+            var rx=c.dir>0?7:-7;
             lamps={
               red:el('circle',{cx:rx,cy:0,r:2.4,fill:'rgba(255,43,214,.2)'},hg),
               yellow:el('circle',{cx:0,cy:0,r:2.4,fill:'rgba(255,184,77,.2)'},hg),
@@ -1582,7 +1583,7 @@ html.no-fx *{animation:none!important;transition:none!important}
             };
           } else {
             el('rect',{x:-4,y:-11,width:8,height:22,rx:1.2,fill:'#060a0f',stroke:'rgba(0,229,255,.35)','stroke-width':.6},hg);
-            var ry=c.dir>0?-7:7;
+            var ry=c.dir>0?7:-7;
             lamps={
               red:el('circle',{cx:0,cy:ry,r:2.4,fill:'rgba(255,43,214,.2)'},hg),
               yellow:el('circle',{cx:0,cy:0,r:2.4,fill:'rgba(255,184,77,.2)'},hg),
