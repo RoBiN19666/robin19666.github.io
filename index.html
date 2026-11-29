@@ -39,6 +39,7 @@
 
 
 
+
 <link rel="icon" href="assets/favicon-nightcity.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-nightcity-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-nightcity-16.png" sizes="16x16" type="image/png">
@@ -369,6 +370,10 @@ button{font-family:inherit}
 .board-table tr.me td{background:rgba(0,229,255,.07);color:var(--text)}
 .board-table td.pos{color:var(--cyan);font-weight:700}
 .board-table td.sc{color:var(--lime);font-weight:700}
+.board-table th.lv,.board-table td.lv{width:30px;min-width:30px;padding:8px 3px;text-align:right;font-family:var(--m);font-size:8px}
+.board-table td.lv{color:var(--cyan)}
+.board-table td.lv.zero{color:var(--dim)}
+.board-table{min-width:820px}
 .board-empty{padding:30px;text-align:center;color:var(--dim);font-size:10px;line-height:1.8}
 .board .close-row{display:flex;justify-content:flex-end;margin-top:12px}
 
@@ -852,7 +857,7 @@ html.no-fx *{animation:none!important;transition:none!important}
           <button class="icon-btn" type="button" id="boardClose">закрыть</button>
         </div>
       </div>
-      <div style="overflow:auto"><table class="board-table" id="boardTable"><thead><tr><th>#</th><th>оператор</th><th>очки</th><th>всего</th><th>узлы</th><th>дата</th></tr></thead><tbody></tbody></table></div>
+      <div style="overflow:auto"><table class="board-table" id="boardTable"><thead><tr><th>#</th><th>оператор</th><th>всего</th><th>узлы</th><th class="lv" title="узел 01">01</th><th class="lv" title="узел 02">02</th><th class="lv" title="узел 03">03</th><th class="lv" title="узел 04">04</th><th class="lv" title="узел 05">05</th><th class="lv" title="узел 06">06</th><th class="lv" title="узел 07">07</th><th class="lv" title="узел 08">08</th><th class="lv" title="узел 09">09</th><th>дата</th></tr></thead><tbody></tbody></table></div>
       <div class="board-place" id="boardPlace"></div>
       <div class="board-empty" id="boardEmpty">пока пусто — пройди узел, и имя появится здесь</div>
       <div class="board-status" id="boardStatus">загрузка…</div>
@@ -1537,22 +1542,31 @@ html.no-fx *{animation:none!important;transition:none!important}
     var hint=document.querySelector('.bottom .l span:nth-child(2)');
     if(hint && window.innerWidth<760) hint.textContent='тащи карту · щипок — зум';
   })();
+  function safeInsets(){
+    var sc=scaleFactor(), wr=wrap.getBoundingClientRect();
+    var top=document.querySelector('.top');
+    var foot=document.querySelector('.bottom');
+    var topPx=top?Math.max(0, top.getBoundingClientRect().bottom-wr.top):0;
+    var botPx=foot?Math.max(0, wr.bottom-foot.getBoundingClientRect().top):0;
+    return { topPx:topPx, botPx:botPx, topU:topPx/sc, botU:botPx/sc };
+  }
   function fitNodes(minK){
     var v=viewportUser();
+    var safe=safeInsets();
     var xs=NODES.map(function(n){return n.x;}), ys=NODES.map(function(n){return n.y;});
     xs.push(1460); ys.push(860);
     var minX=Math.min.apply(null,xs)-70, maxX=Math.max.apply(null,xs)+70;
     var minY=Math.min.apply(null,ys)-70, maxY=Math.max.apply(null,ys)+70;
-    var k=Math.min(v.visW/(maxX-minX), v.visH/(maxY-minY));
+    var availH=Math.max(140, v.visH-safe.topU-safe.botU-10);
+    var k=Math.min(v.visW/(maxX-minX), availH/(maxY-minY));
     view.k=Math.max(minK||0.42,Math.min(1,k));
     view.x=v.offX + v.visW/2 - view.k*(minX+maxX)/2;
-    view.y=v.offY + v.visH/2 - view.k*(minY+maxY)/2;
+    view.y=v.offY + safe.topU + availH/2 - view.k*(minY+maxY)/2;
     clampView(); applyView();
   }
   window.__view = view;
   window.__fitNodes = fitNodes;
-  if(window.innerWidth<760){ fitNodes(0.68); } else if(window.innerWidth<900 || window.innerHeight<820){ fitNodes(); }
-  else { clampView(); applyView(); }
+  if(window.innerWidth<760){ fitNodes(0.68); } else { fitNodes(); }
 
   /* ---------- переходы ---------- */
   function enterMap(){
@@ -1800,12 +1814,33 @@ html.no-fx *{animation:none!important;transition:none!important}
   }
   var boardState = { list: [], status: 'loading', at: 0 };
   function boardSort(a,c){ return (c.t||0)-(a.t||0) || (c.s||0)-(a.s||0); }
+  function normScores(b){
+    if(!Array.isArray(b) || b.length!==9) return null;
+    var out=[];
+    for(var i=0;i<9;i++){
+      var v=Number(b[i]);
+      if(!Number.isInteger(v) || v<0 || v>1000000) return null;
+      out.push(v);
+    }
+    return out;
+  }
+  function mergeScores(a,b){
+    a=normScores(a); b=normScores(b);
+    if(!a && !b) return null;
+    var out=[];
+    for(var i=0;i<9;i++) out.push(Math.max(a?a[i]:0, b?b[i]:0));
+    return out;
+  }
+  function myScores(){
+    return NODES.map(function(n){ return bests[n.id]|0; });
+  }
   function validEntry(e){
     if(!e || typeof e.n!=='string') return false;
     var sc=Number(e.s), tt=Number(e.t), ff=Number(e.f), dd=Number(e.d);
     if(!isFinite(sc)||!isFinite(tt)||!isFinite(ff)||!isFinite(dd)) return false;
     if(sc<0||sc>1000000||tt<0||tt>10000000||ff<0||ff>9) return false;
     if(dd<1577836800000||dd>Date.now()+31536000000) return false;
+    if(e.b!==undefined && e.b!==null && !normScores(e.b)) return false;
     return badName(e.n)===null;
   }
   function mergeBoards(a,b){
@@ -1814,8 +1849,11 @@ html.no-fx *{animation:none!important;transition:none!important}
       if(!validEntry(e)) return;
       var key=String(e.n).toLowerCase();
       var cur=m[key];
+      var eb=normScores(e.b);
       if(!cur || (e.t||0)>(cur.t||0) || ((e.t||0)===(cur.t||0) && (e.s||0)>(cur.s||0))){
-        m[key]={n:String(e.n).slice(0,18),s:e.s|0,t:e.t|0,f:e.f|0,d:Number(e.d)||Date.now()};
+        m[key]={n:String(e.n).slice(0,18),s:e.s|0,t:e.t|0,f:e.f|0,d:Number(e.d)||Date.now(),b:mergeScores(cur&&cur.b,eb)};
+      } else if(eb){
+        cur.b=mergeScores(cur.b,eb);
       }
     });
     return Object.keys(m).map(function(k){ return m[k]; }).sort(boardSort).slice(0,100);
@@ -1825,7 +1863,7 @@ html.no-fx *{animation:none!important;transition:none!important}
   function pushBoard(){
     if(gameScore < (gameNode ? minClear(gameNode.id) : 50)) return;
     var b=store.get('board',[]);
-    b.push({ n: cleanName(player.name||'оператор'), s: gameScore, t: player.score, f: frags.length, d: Date.now() });
+    b.push({ n: cleanName(player.name||'оператор'), s: gameScore, t: player.score, f: frags.length, d: Date.now(), b: myScores() });
     store.set('board', mergeBoards(b, []));
     var last=Number(store.get('lastpub',0))||0;
     var wait=35000-(Date.now()-last);
@@ -1859,7 +1897,7 @@ html.no-fx *{animation:none!important;transition:none!important}
 
     var virtual=false;
     if(boardView==='near' && mineIdx<0 && player.score>0){
-      arr.splice(Math.min(place-1, arr.length), 0, {n:player.name||'оператор', s:0, t:player.score, f:frags.length, d:Date.now(), virtual:true});
+      arr.splice(Math.min(place-1, arr.length), 0, {n:player.name||'оператор', s:0, t:player.score, f:frags.length, d:Date.now(), b:myScores(), virtual:true});
       mineIdx=Math.min(place-1, arr.length-1);
       virtual=true;
     }
@@ -1875,7 +1913,13 @@ html.no-fx *{animation:none!important;transition:none!important}
       var tr=document.createElement('tr');
       if(String(e.n).toLowerCase()===name || e.virtual) tr.className='me';
       var dt=new Date(e.d||Date.now());
-      tr.innerHTML='<td class="pos">'+(i+1)+'</td><td>'+String(e.n).replace(/[<>&]/g,'')+(e.virtual?' <span style="color:var(--dim)">(вы)</span>':'')+'</td><td class="sc">'+(e.s||0)+'</td><td>'+(e.t||0)+'</td><td>'+(e.f||0)+'/9</td><td>'+dt.toLocaleDateString('ru-RU')+'</td>';
+      var sb=normScores(e.b);
+      var lv='';
+      for(var li=0;li<9;li++){
+        var val=sb?sb[li]:null;
+        lv+='<td class="lv'+(val===0?' zero':'')+'">'+(sb?(val||'·'):'—')+'</td>';
+      }
+      tr.innerHTML='<td class="pos">'+(i+1)+'</td><td>'+String(e.n).replace(/[<>&]/g,'')+(e.virtual?' <span style="color:var(--dim)">(вы)</span>':'')+'</td><td class="sc">'+(e.t||0)+'</td><td>'+(e.f||0)+'/9</td>'+lv+'<td>'+dt.toLocaleDateString('ru-RU')+'</td>';
       frag.appendChild(tr);
     }
     tb.appendChild(frag);
@@ -1906,10 +1950,10 @@ html.no-fx *{animation:none!important;transition:none!important}
       var nm=(player.name||'').toLowerCase();
       var mine=localList().filter(function(e){ return String(e.n).toLowerCase()===nm; }).sort(function(a,b){ return (b.t||0)-(a.t||0); })[0];
       entry = mine
-        ? {n:mine.n, s:mine.s|0, t:mine.t|0, f:mine.f|0}
-        : (gameScore >= (gameNode ? minClear(gameNode.id) : 50) ? {n:cleanName(player.name||'оператор'), s:gameScore, t:player.score, f:frags.length} : null);
+        ? {n:mine.n, s:mine.s|0, t:mine.t|0, f:mine.f|0, b:normScores(mine.b)||myScores()}
+        : (gameScore >= (gameNode ? minClear(gameNode.id) : 50) ? {n:cleanName(player.name||'оператор'), s:gameScore, t:player.score, f:frags.length, b:myScores()} : null);
       if(!entry){ publishing=false; return; }
-      var sig=[entry.n,entry.s,entry.t,entry.f].join('|');
+      var sig=[entry.n,entry.s,entry.t,entry.f,(entry.b||[]).join('.')].join('|');
       if(!pubForce && sig===store.get('pubsig','')){ publishing=false; return; }
       if(sig!==store.get('pubsig','')) pubTries=0;
       pubForce=false;
@@ -1926,7 +1970,7 @@ html.no-fx *{animation:none!important;transition:none!important}
       .then(function(j){
         boardState.list=mergeBoards(boardFromResponse(j).length?boardFromResponse(j):merged, []);
         boardState.status='online'; boardState.at=Date.now();
-        if(entry) store.set('pubsig',[entry.n,entry.s,entry.t,entry.f].join('|'));
+        if(entry) store.set('pubsig',[entry.n,entry.s,entry.t,entry.f,(entry.b||[]).join('.')].join('|'));
         pubTries=0;
         setBoardStatus('опубликовано · операторов: <b>'+boardState.list.length+'</b>');
         renderBoard(boardState.list);
@@ -1937,7 +1981,7 @@ html.no-fx *{animation:none!important;transition:none!important}
           setBoardStatus('результат сохранён · в глобальный рейтинг попадёт через 30 секунд');
           setTimeout(function(){ queuePublish(true); }, 31000);
         } else if(err && err.status===429){
-          if(entry) store.set('pubsig',[entry.n,entry.s,entry.t,entry.f].join('|'));
+          if(entry) store.set('pubsig',[entry.n,entry.s,entry.t,entry.f,(entry.b||[]).join('.')].join('|'));
           setBoardStatus('результат сохранён локально · опубликуется позже', true);
         } else {
           setBoardStatus('не удалось опубликовать · результат сохранён локально', true);
