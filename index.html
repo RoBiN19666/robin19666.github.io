@@ -31,6 +31,7 @@
 
 
 
+
 <link rel="icon" href="assets/favicon-nightcity.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-nightcity-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-nightcity-16.png" sizes="16x16" type="image/png">
@@ -851,14 +852,17 @@ button{font-family:inherit}
   var seenDlg = store.get('seenDlg', []);
   var introShown = false;
 
+  var MIN_CLEAR = { '07':300 };
+  function minClear(id){ return MIN_CLEAR[id] || 50; }
   var GRADE_REQ = {
-    '01':{S:450,A:300,B:150}, '02':{S:700,A:450,B:250}, '03':{S:450,A:300,B:150},
-    '04':{S:600,A:400,B:200}, '05':{S:500,A:300,B:150}, '06':{S:600,A:400,B:200},
-    '07':{S:650,A:500,B:350}, '08':{S:450,A:300,B:150}, '09':{S:550,A:350,B:200}
+    '01':{S:450,A:300,B:150}, '02':{S:720,A:480,B:240}, '03':{S:450,A:300,B:150},
+    '04':{S:600,A:400,B:200}, '05':{S:480,A:320,B:160}, '06':{S:650,A:450,B:250},
+    '07':{S:650,A:550,B:450}, '08':{S:450,A:300,B:150}, '09':{S:500,A:350,B:200}
   };
-  var GRADE_VAL = {S:4,A:3,B:2,C:1};
+  var GRADE_VAL = {S:4,A:3,B:2,C:1,F:0};
   var grades = store.get('grades', {});
   function gradeFor(id, score){
+    if(score < minClear(id)) return 'F';
     var r=GRADE_REQ[id]; if(!r) return 'C';
     if(score>=r.S) return 'S';
     if(score>=r.A) return 'A';
@@ -1565,7 +1569,7 @@ button{font-family:inherit}
     } else {
       $('#npStory').style.display='none';
     }
-    $('#npGame').textContent='игра: '+n.gameName;
+    $('#npGame').textContent='игра: '+n.gameName+' · минимум '+minClear(id)+' очков';
     $('#npBest').textContent=bests[id]||0;
     $('#npGrade').textContent=grades[id]||'—';
     $('.npgh').style.display='';
@@ -1679,7 +1683,7 @@ button{font-family:inherit}
   }
   function localList(){ return store.get('board',[]).filter(validEntry); }
   function pushBoard(){
-    if(gameScore < 20) return;
+    if(gameScore < (gameNode ? minClear(gameNode.id) : 50)) return;
     var last=Number(store.get('lastpub',0))||0;
     if(Date.now()-last < 20000) return;
     store.set('lastpub',Date.now());
@@ -2133,31 +2137,36 @@ button{font-family:inherit}
     if(node && gameScore>(bests[node.id]||0)){ bests[node.id]=gameScore; store.set('bests',bests); }
     gameScore = Math.min(1000000, Math.max(0, gameScore|0));
     player.score = Math.min(10000000, player.score + gameScore); store.set('score',player.score);
+    var need = node ? minClear(node.id) : 50;
+    var cleared = gameScore >= need;
     var newFrag=false;
-    if(node && gameScore>0 && frags.indexOf(node.id)<0){ frags.push(node.id); store.set('frags',frags); newFrag=true; }
+    if(node && cleared && frags.indexOf(node.id)<0){ frags.push(node.id); store.set('frags',frags); newFrag=true; }
     var left=9-frags.length;
-    $('#rStory').innerHTML = newFrag
-      ? '<b>МИРА:</b> фрагмент ключа у тебя. Собрано '+frags.length+' из 9.'+(left>0?' Осталось '+left+'.':' Все девять. Десятая дверь открыта.')
-      : (gameScore<=0
-          ? '<b>МИРА:</b> узел не вскрыт. Попробуй ещё — фрагмент ждёт.'
+    $('#rStory').innerHTML = !cleared
+      ? '<b>МИРА:</b> не зачтено. Нужно минимум '+need+' очков, а набрано '+gameScore+'. Попробуй ещё — узел не откроет следующий.'
+      : (newFrag
+          ? '<b>МИРА:</b> фрагмент ключа у тебя. Собрано '+frags.length+' из 9.'+(left>0?' Осталось '+left+'.':' Все девять. Десятая дверь открыта.')
           : '<b>МИРА:</b> этот узел уже был вскрыт. Фрагмент на месте.');
     if(frags.length>=9){
       var n10=document.querySelector('.node[data-node="10"]');
       if(n10){ n10.classList.remove('lock'); n10.classList.add('open'); }
-      $('#rTitle').innerHTML='КЛЮЧ <span>СОБРАН</span>';
     }
     $('#rK').textContent = reason || 'сессия завершена';
-    $('#rTitle').innerHTML = title || 'УЗЕЛ <span>ВСКРЫТ</span>';
+    $('#rTitle').innerHTML = !cleared
+      ? 'УЗЕЛ <span>НЕ ВСКРЫТ</span>'
+      : (frags.length>=9 ? 'КЛЮЧ <span>СОБРАН</span>' : (title || 'УЗЕЛ <span>ВСКРЫТ</span>'));
     $('#rScore').textContent = gameScore;
-    $('#rSub').textContent = 'очков за сессию · узел '+(node?node.id:'');
-    var nodeGrade = node ? gradeFor(node.id, gameScore) : 'C';
-    if(node){
+    $('#rSub').textContent = 'очков за сессию · узел '+(node?node.id:'')+' · минимум '+need;
+    var nodeGrade = cleared && node ? gradeFor(node.id, gameScore) : 'F';
+    if(cleared && node){
       var old=grades[node.id];
       if(!old || GRADE_VAL[nodeGrade] > GRADE_VAL[old]){ grades[node.id]=nodeGrade; store.set('grades',grades); }
     }
     var avgNow=avgGrade();
-    $('#rGrade').innerHTML = 'оценка узла: <b>'+nodeGrade+'</b> · средний ранг: <b>'+avgNow.letter+' '+avgNow.v.toFixed(1)+'</b>';
-    Sound.grade(nodeGrade);
+    $('#rGrade').innerHTML = cleared
+      ? 'оценка узла: <b>'+nodeGrade+'</b> · средний ранг: <b>'+avgNow.letter+' '+avgNow.v.toFixed(1)+'</b>'
+      : 'не зачтено · нужно минимум <b>'+need+'</b> очков';
+    if(cleared) Sound.grade(nodeGrade);
     $('#rRank').textContent = 'ранг: '+rank(gameScore);
     document.getElementById('s-result').classList.add('on');
     Sound.end();
