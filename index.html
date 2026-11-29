@@ -55,6 +55,7 @@
 
 
 
+
 <link rel="icon" href="assets/favicon-nightcity.svg?v=6" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-nightcity-32.png?v=6" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-nightcity-16.png?v=6" sizes="16x16" type="image/png">
@@ -1562,15 +1563,32 @@ html.no-fx *{animation:none!important;transition:none!important}
           el('line',{x1:x+k,y1:y-ROAD_W/2+1,x2:x+k,y2:y+ROAD_W/2-1,stroke:'rgba(255,209,102,.55)','stroke-width':.6},g);
           el('line',{x1:x-ROAD_W/2+1,y1:y+k,x2:x+ROAD_W/2-1,y2:y+k,stroke:'rgba(255,209,102,.55)','stroke-width':.6},g);
         }
-        [[-1,-1,'h'],[1,-1,'v'],[-1,1,'v'],[1,1,'h']].forEach(function(c){
-          var hx=x+c[0]*(ROAD_W/2+6), hy=y+c[1]*(ROAD_W/2+6);
-          var hg=el('g',{transform:'translate('+hx+' '+hy+')'},lightLayer);
-          el('rect',{x:-2,y:-12,width:4,height:12,rx:.8,fill:'#060a0f',stroke:'rgba(0,229,255,.35)','stroke-width':.6},hg);
-          it.heads.push({axis:c[2],lamps:{
-            red:el('circle',{cx:0,cy:-9.5,r:2,fill:'rgba(255,43,214,.2)'},hg),
-            yellow:el('circle',{cx:0,cy:-5.5,r:2,fill:'rgba(255,184,77,.2)'},hg),
-            green:el('circle',{cx:0,cy:-1.5,r:2,fill:'rgba(57,230,160,.2)'},hg)
-          }});
+        [
+          {axis:'h',dir:1, dx:ROAD_W/2+9, dy:ROAD_W/2+9},
+          {axis:'h',dir:-1,dx:-(ROAD_W/2+9),dy:-(ROAD_W/2+9)},
+          {axis:'v',dir:1, dx:-(ROAD_W/2+9),dy:ROAD_W/2+9},
+          {axis:'v',dir:-1,dx:ROAD_W/2+9, dy:-(ROAD_W/2+9)}
+        ].forEach(function(c){
+          var hg=el('g',{transform:'translate('+(x+c.dx)+' '+(y+c.dy)+')'},lightLayer);
+          var lamps;
+          if(c.axis==='h'){
+            el('rect',{x:-11,y:-4,width:22,height:8,rx:1.2,fill:'#060a0f',stroke:'rgba(0,229,255,.35)','stroke-width':.6},hg);
+            var rx=c.dir>0?-7:7;
+            lamps={
+              red:el('circle',{cx:rx,cy:0,r:2.4,fill:'rgba(255,43,214,.2)'},hg),
+              yellow:el('circle',{cx:0,cy:0,r:2.4,fill:'rgba(255,184,77,.2)'},hg),
+              green:el('circle',{cx:-rx,cy:0,r:2.4,fill:'rgba(57,230,160,.2)'},hg)
+            };
+          } else {
+            el('rect',{x:-4,y:-11,width:8,height:22,rx:1.2,fill:'#060a0f',stroke:'rgba(0,229,255,.35)','stroke-width':.6},hg);
+            var ry=c.dir>0?-7:7;
+            lamps={
+              red:el('circle',{cx:0,cy:ry,r:2.4,fill:'rgba(255,43,214,.2)'},hg),
+              yellow:el('circle',{cx:0,cy:0,r:2.4,fill:'rgba(255,184,77,.2)'},hg),
+              green:el('circle',{cx:0,cy:-ry,r:2.4,fill:'rgba(57,230,160,.2)'},hg)
+            };
+          }
+          it.heads.push({axis:c.axis,dir:c.dir,lamps:lamps});
         });
         INTERSECTIONS.push(it);
       });
