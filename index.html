@@ -20,6 +20,7 @@
 <meta name="twitter:image" content="https://robin19666.github.io/assets/og-nightcity.png">
 
 
+
 <link rel="icon" href="assets/favicon-nightcity.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-nightcity-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-nightcity-16.png" sizes="16x16" type="image/png">
@@ -393,6 +394,42 @@ button{font-family:inherit}
   input,textarea{cursor:none !important}
 }
 
+
+/* диалоги */
+.dialogue{position:absolute;inset:0;z-index:62;display:none;place-items:center;padding:20px;
+  background:radial-gradient(70% 60% at 50% 40%,rgba(0,40,60,.55),rgba(3,5,9,.98) 72%),#04060b}
+.dialogue.on{display:grid}
+.dlg-panel{width:min(100%,760px);background:linear-gradient(180deg,rgba(8,14,22,.97),rgba(5,9,15,.97));
+  border:1px solid var(--line);padding:22px 24px;position:relative;box-shadow:0 0 60px rgba(0,229,255,.06)}
+.dlg-panel::before{content:"";position:absolute;left:-1px;top:-1px;width:12px;height:12px;border-left:2px solid var(--cyan);border-top:2px solid var(--cyan)}
+.dlg-panel::after{content:"";position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-right:2px solid var(--mag);border-bottom:2px solid var(--mag)}
+.dlg-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.dlg-speaker{font-family:var(--m);font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--mag)}
+.dlg-kick{font-family:var(--m);font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.dlg-text{min-height:110px;margin:16px 0 10px;font-family:var(--f);font-size:clamp(14px,1.5vw,17px);line-height:1.8;color:#d6ecf6}
+.dlg-text .hl{color:var(--cyan)}
+.dlg-text .hl2{color:var(--mag)}
+.dlg-choices{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.dlg-choices button{text-align:left;padding:12px 14px;border:1px solid var(--line);background:rgba(0,229,255,.04);
+  color:#cfe9f5;font:500 13px/1.5 var(--f);cursor:pointer;transition:background .15s,border-color .15s}
+.dlg-choices button:hover{background:rgba(0,229,255,.1);border-color:var(--cyan);color:#fff}
+.dlg-foot{margin-top:12px;font-family:var(--m);font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);text-align:right}
+.dlg-final{text-align:center;padding:10px 0 4px}
+.dlg-final .k{font-family:var(--m);font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--mag);margin-bottom:10px}
+.dlg-final h2{margin:0 0 12px;font:800 clamp(28px,5vw,48px)/1 var(--f);letter-spacing:-.04em;text-transform:uppercase;
+  text-shadow:2px 0 rgba(255,43,214,.4),-2px 0 rgba(0,229,255,.4)}
+.dlg-final h2 span{color:var(--cyan)}
+.dlg-final p{margin:0 auto;max-width:52ch;font-size:13px;line-height:1.8;color:#b9d3e0}
+.dlg-final button{margin-top:18px;padding:12px 18px;border:1px solid var(--mag);background:rgba(255,43,214,.12);
+  color:#ffd8f6;font:700 9.5px/1 var(--m);letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+.dlg-final button:hover{background:rgba(255,43,214,.24)}
+@media (max-width:600px){
+  .dialogue{padding:10px}
+  .dlg-panel{padding:16px}
+  .dlg-text{font-size:14px;min-height:96px}
+  .dlg-choices button{font-size:12px;padding:10px}
+}
+
 /* пролог */
 .prologue{position:absolute;inset:0;z-index:45;background:radial-gradient(80% 70% at 50% 40%,rgba(0,40,60,.6),rgba(3,5,9,.99) 72%),#04060b;display:none;place-items:center;padding:22px;text-align:left}
 .prologue.on{display:grid}
@@ -711,6 +748,20 @@ button{font-family:inherit}
     </div>
   </section>
 
+
+  <!-- ДИАЛОГ -->
+  <section class="dialogue" id="dialogue" aria-live="polite">
+    <div class="dlg-panel">
+      <div class="dlg-top">
+        <span class="dlg-speaker" id="dlgSpeaker">МИРА</span>
+        <span class="dlg-kick" id="dlgKick">канал связи</span>
+      </div>
+      <div class="dlg-text" id="dlgText"></div>
+      <div class="dlg-choices" id="dlgChoices"></div>
+      <div class="dlg-foot"><span id="dlgHint">клик — дальше</span></div>
+    </div>
+  </section>
+
   <!-- РЕЗУЛЬТАТ -->
   <div class="result" id="s-result">
     <div>
@@ -742,6 +793,8 @@ button{font-family:inherit}
   var bests = store.get('bests', {});
   var frags = store.get('frags', []);
   var seenIntro = store.get('intro', false);
+  var seenDlg = store.get('seenDlg', []);
+  var introShown = false;
   function rank(s){
     if(s>=1200) return 'призрак';
     if(s>=600) return 'оператор';
@@ -1232,6 +1285,13 @@ button{font-family:inherit}
   else { clampView(); applyView(); }
 
   /* ---------- переходы ---------- */
+  function enterMap(){
+    show('s-map');
+    if(!introShown){
+      introShown=true;
+      if(seenDlg.indexOf('intro')<0) playDialogue('intro');
+    }
+  }
   function show(id){
     ['s-entry','s-map','s-game'].forEach(function(s){ document.getElementById(s).classList.toggle('on',s===id); });
     if(id!=='s-result') document.getElementById('s-result').classList.remove('on');
@@ -1293,7 +1353,7 @@ button{font-family:inherit}
     clearTimeout(proTimer);
     $('#prologue').classList.remove('on');
     store.set('intro',true); seenIntro=true;
-    greet(); show('s-map');
+    greet(); enterMap();
   }
   $('#proSkip').addEventListener('click',closePrologue);
   $('#proNext').addEventListener('click',closePrologue);
@@ -1314,7 +1374,7 @@ button{font-family:inherit}
     $('#nameErr').textContent=''; $('#nameForm').classList.remove('bad');
     player.name=v; store.set('name',v); Sound.click();
     if(!seenIntro){ $('#prologue').classList.add('on'); typePrologue(); }
-    else { greet(); show('s-map'); }
+    else { greet(); enterMap(); }
   });
   $('#renameBtn').addEventListener('click',function(){ show('s-entry'); $('#nameInput').focus(); });
   $('#soundBtn').addEventListener('click',function(){ Sound.toggle(); });
@@ -1540,8 +1600,210 @@ button{font-family:inherit}
   function closeFinale(){ $('#finale').classList.remove('on'); show('s-map'); }
   $('#finBack').addEventListener('click',closeFinale);
 
-  $('#finalBtn').addEventListener('click',showFinale);
-  $('#rFinal').addEventListener('click',function(){ $('#s-result').classList.remove('on'); showFinale(); });
+  $('#finalBtn').addEventListener('click',function(){ playEnding(true); });
+  $('#rFinal').addEventListener('click',function(){ $('#s-result').classList.remove('on'); playEnding(true); });
+
+
+  /* ---------- диалоги ---------- */
+  var DLG = {
+    intro: { kick:'канал связи · до первого узла', steps:[
+      {who:'МИРА', text:'Слышу тебя, <name>. Канал чистый, город отвечает. Девять узлов — девять дверей, и каждая помнит, что в ней запирали.'},
+      {who:'МИРА', text:'Прежде чем войдём: кем ты себя считаешь?', choices:[
+        {label:'Инженером. Я чиню то, что сломали.', reply:'Хорошо. Тогда смотри на устройства, а не на замки. Инженеры видят трещины раньше, чем стены.', role:'engineer'},
+        {label:'Взломщиком. Мне платят за двери.', reply:'Значит, будешь читать не код, а привычки. Взломщики находят вход там, где его не проектировали.', role:'cracker'},
+        {label:'Наблюдателем. Я просто смотрю.', reply:'Наблюдатель — самый опасный. Он замечает, когда город врёт.', role:'observer'}
+      ]}
+    ]},
+    '01': { kick:'узел 01 · стена', steps:[
+      {who:'МИРА', text:'Первый узел был про стену. Провайдер решил, что часть сети — не для тебя. Ты нашёл щель, и Discord с YouTube вернулись.'},
+      {who:'МИРА', text:'Что это было?', choices:[
+        {label:'Не щель. Дверь.', reply:'Дверь, которую они считали стеной. Запомни это.'},
+        {label:'Я просто перестал спрашивать разрешения.', reply:'Иногда разрешение — это ещё один фильтр.'}
+      ]}
+    ]},
+    '02': { kick:'узел 02 · туннель', steps:[
+      {who:'МИРА', text:'Второй узел — тот же обход, но в кармане. Без root, без ПК. Ты унёс ключ туда, где нет стола.'},
+      {who:'МИРА', text:'Почему в карман?', choices:[
+        {label:'Свобода должна помещаться в карман.', reply:'И работать без зарядки. Да.'},
+        {label:'Не хочу зависеть от одного устройства.', reply:'Тогда не завись. У тебя уже три APK.'}
+      ]}
+    ]},
+    '03': { kick:'узел 03 · пульт', steps:[
+      {who:'МИРА', text:'Третий узел — колонка, которая слушалась только производителя. Ты поставил на неё панель и заставил петь по-своему.'},
+      {who:'МИРА', text:'Чья это была колонка?', choices:[
+        {label:'Техника должна слушаться хозяина.', reply:'Осторожно с этим словом. Хозяин — тоже роль.'},
+        {label:'Мне просто нужен был пульт.', reply:'И ты получил его. Пятнадцать звёзд и три форка тебе в подтверждение.'}
+      ]}
+    ]},
+    '04': { kick:'узел 04 · сигнал', steps:[
+      {who:'МИРА', text:'Четвёртый — станция, которая пряталась за меняющимся адресом. Ты нашёл её по UDP.'},
+      {who:'МИРА', text:'Как ты её нашёл?', choices:[
+        {label:'Я не искал адрес. Я искал сигнал.', reply:'Хорошая формулировка. Адреса меняются, сигналы — нет.'},
+        {label:'Она сама захотела, чтобы её нашли.', reply:'Скажи это тем, кто её прятал.'}
+      ]}
+    ]},
+    '05': { kick:'узел 05 · карман', steps:[
+      {who:'МИРА', text:'Пятый — пульт в кармане. Интерфейс приезжает с колонки, APK обновляется отдельно. Никакого ПК.'},
+      {who:'МИРА', text:'Зачем тебе это?', choices:[
+        {label:'Пульт должен быть там, где я.', reply:'Тогда он всегда в кармане. Даже когда ты не у пульта.'},
+        {label:'Не люблю привязку к столу.', reply:'Стол — это тоже устройство. Просто тяжёлое.'}
+      ]}
+    ]},
+    '06': { kick:'узел 06 · время', steps:[
+      {who:'МИРА', text:'Шестой — время. В аудитории не было сети, а таймер был нужен всем сразу. Ты собрал его в один файл.'},
+      {who:'МИРА', text:'Что было сложнее?', choices:[
+        {label:'Время нельзя остановить. Но можно поймать.', reply:'И ты поймал. Ровно на 0.00.'},
+        {label:'Это была не техника, а нервы.', reply:'Нервы — тоже интерфейс. Просто без документации.'}
+      ]}
+    ]},
+    '07': { kick:'узел 07 · бумаги', steps:[
+      {who:'МИРА', text:'Седьмой — бумаги. Посещаемость и подмены жили в разных таблицах. Ты свёл их в один журнал.'},
+      {who:'МИРА', text:'Почему журнал?', choices:[
+        {label:'Бумаги — это тоже код.', reply:'Только ошибки в них стоят дороже.'},
+        {label:'Я устал от ночных выгрузок.', reply:'Теперь ночью спишь. Это тоже результат.'}
+      ]}
+    ]},
+    '08': { kick:'узел 08 · ссылки', steps:[
+      {who:'МИРА', text:'Восьмой — ссылки. Битую ссылку находили уже клиенты. Ты научил город проверять себя до публикации.'},
+      {who:'МИРА', text:'Кто должен находить ошибки?', choices:[
+        {label:'Лучше я сам, чем клиент.', reply:'Золотые слова. Запишу в аудит.'},
+        {label:'Город должен уметь признавать ошибки.', reply:'Он научится. Ты уже начал.'}
+      ]}
+    ]},
+    '09': { kick:'узел 09 · форма', steps:[
+      {who:'МИРА', text:'Девятый — форма. Открытки с «счастья-здоровья» никто не досматривает. Ты вложил в неё сюжет.'},
+      {who:'МИРА', text:'Зачем сюжет в открытке?', choices:[
+        {label:'Эмоция — это тоже интерфейс.', reply:'Самый старый. И самый сложный.'},
+        {label:'Хотелось, чтобы дочитали до конца.', reply:'Дочитали. Девять из девяти.'}
+      ]}
+    ]},
+    ending: { kick:'десятая дверь · финал', steps:[
+      {who:'СИСТЕМА', text:'Девять фрагментов сложились. Ключ собрался. Десятая дверь открылась без замка.'},
+      {who:'ICE', kick:'неизвестный канал', text:'Ты думал, город заперт, чтобы тебя не пустить. Он заперт, чтобы ты не увидел, что за дверью.', choices:[
+        {label:'Кто ты?', reply:'Я — то, что осталось от первого оператора. Я тоже собирал ключи. Девять. Потом десятую дверь пришлось закрыть изнутри.'},
+        {label:'Мне всё равно, кто ты.', reply:'Тогда ты уже готов. Дверь не спрашивает имя.'}
+      ]},
+      {who:'МИРА', text:'Не слушай его. Он говорит правду ровно наполовину — как любой, кто остался внутри.'},
+      {who:'СИСТЕМА', text:'Город отпускает. Сеть не заканчивается одной картой. За десятой дверью — ещё девять.'},
+      {final:true, title:'ПРОДОЛЖЕНИЕ <span>СЛЕДУЕТ…</span>', text:'Ты вернулся на карту. Узлы всё ещё здесь: можно пройти снова, набрать очки и попробовать другие ответы. Но следующая дверь уже ждёт.'}
+    ]}
+  };
+
+  var dlgSteps=[], dlgI=0, dlgDone=null, dlgTimer=null, dlgTyping=false, dlgFull='';
+
+  function playDialogue(key, onDone, force){
+    var d=DLG[key];
+    if(!d){ if(onDone) onDone(); return; }
+    if(!force && seenDlg.indexOf(key)>=0){ if(onDone) onDone(); return; }
+    if(seenDlg.indexOf(key)<0){ seenDlg.push(key); store.set('seenDlg', seenDlg); }
+    dlgSteps = d.steps.map(function(x){ return Object.assign({}, x); });
+    dlgI=0; dlgDone=onDone;
+    $('#dialogue').classList.add('on');
+    dlgRender();
+  }
+
+  function dlgType(text, st){
+    clearInterval(dlgTimer);
+    dlgFull = String(text).replace(/<name>/g, player.name || 'оператор');
+    var el=$('#dlgText'); el.textContent=''; dlgTyping=true;
+    var i=0;
+    $('#dlgHint').textContent='клик — дальше';
+    dlgTimer=setInterval(function(){
+      i++;
+      el.textContent=dlgFull.slice(0,i);
+      if(i>=dlgFull.length){ clearInterval(dlgTimer); dlgTyping=false; dlgAfterType(st); }
+    },14);
+  }
+
+  function dlgFinishType(){
+    if(!dlgTyping) return;
+    clearInterval(dlgTimer); dlgTyping=false;
+    $('#dlgText').textContent=dlgFull;
+    dlgAfterType(dlgSteps[dlgI]);
+  }
+
+  function dlgAfterType(st){
+    if(!st || !st.choices) return;
+    var box=$('#dlgChoices'); box.innerHTML='';
+    $('#dlgHint').textContent='выбери ответ';
+    st.choices.forEach(function(c){
+      var b=document.createElement('button');
+      b.type='button'; b.textContent=c.label;
+      b.addEventListener('click',function(e){
+        e.stopPropagation();
+        if(c.role) store.set('role', c.role);
+        dlgSteps.splice(dlgI+1,0,{who:st.who, kick:'ответ', text:c.reply});
+        dlgI++;
+        dlgRender();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function dlgRender(){
+    clearInterval(dlgTimer); dlgTyping=false;
+    var st=dlgSteps[dlgI];
+    $('#dlgChoices').innerHTML='';
+    if(!st){ closeDialogue(); return; }
+    $('#dlgSpeaker').textContent = st.who || 'МИРА';
+    $('#dlgKick').textContent = st.kick || 'канал связи';
+    if(st.final){
+      $('#dlgSpeaker').textContent='СИСТЕМА';
+      $('#dlgKick').textContent='десятая дверь · конец ветки';
+      $('#dlgText').innerHTML = '<div class="dlg-final"><div class="k">конец текущей ветки</div><h2>'+st.title+'</h2><p>'+st.text+'</p></div>';
+      var b=document.createElement('button');
+      b.type='button'; b.textContent='вернуться в город';
+      b.addEventListener('click',function(e){ e.stopPropagation(); closeDialogue(); });
+      $('#dlgChoices').appendChild(b);
+      $('#dlgHint').textContent='';
+      return;
+    }
+    dlgType(st.text, st);
+  }
+
+  function dlgNext(){
+    if(dlgTyping){ dlgFinishType(); return; }
+    var st=dlgSteps[dlgI];
+    if(!st) return;
+    if(st.final) return;
+    if(st.choices){ return; }
+    dlgI++; dlgRender();
+  }
+
+  function closeDialogue(){
+    clearInterval(dlgTimer); dlgTyping=false;
+    $('#dialogue').classList.remove('on');
+    var cb=dlgDone; dlgDone=null;
+    if(cb) cb();
+  }
+
+  $('#dialogue').addEventListener('click',function(e){
+    if(e.target.closest('.dlg-choices')) return;
+    dlgNext();
+  });
+  document.addEventListener('keydown',function(e){
+    if(!$('#dialogue').classList.contains('on')) return;
+    if(e.key==='Enter' || e.key===' '){ e.preventDefault(); dlgNext(); }
+  });
+
+  function playEnding(force){
+    playDialogue('ending', function(){ store.set('ending', true); show('s-map'); syncHud(); }, force);
+  }
+
+  function afterNodeScene(node){
+    if(frags.length>=9 && !store.get('ending', false)){ playEnding(false); return; }
+    show('s-map'); syncHud();
+  }
+
+  function leaveResult(){
+    document.getElementById('s-result').classList.remove('on');
+    var node=gameNode;
+    if(node && frags.indexOf(node.id)>=0 && seenDlg.indexOf(node.id)<0){
+      playDialogue(node.id, function(){ afterNodeScene(node); });
+    } else {
+      afterNodeScene(node);
+    }
+  }
 
   /* ---------- оболочка игры ---------- */
   var arena=$('#arena'), gameShell=$('#s-game');
@@ -1607,7 +1869,7 @@ button{font-family:inherit}
   }
   $('#gExit').addEventListener('click',function(){ clearAll(); currentGame=null; show('s-map'); syncHud(); });
   $('#rAgain').addEventListener('click',function(){ document.getElementById('s-result').classList.remove('on'); if(gameNode) openGame(gameNode.id); });
-  $('#rBack').addEventListener('click',function(){ document.getElementById('s-result').classList.remove('on'); show('s-map'); syncHud(); });
+  $('#rBack').addEventListener('click',leaveResult);
   document.addEventListener('keydown',function(e){ if(e.key==='Escape' && gameShell.classList.contains('on')){ clearAll(); show('s-map'); } });
 
   function titleBlock(kick,title,sub){
@@ -2083,7 +2345,7 @@ button{font-family:inherit}
 
   /* ---------- старт ---------- */
   syncHud();
-  if(player.name){ greet(); syncHud(); if(!seenIntro){ show('s-entry'); } else { show('s-map'); } }
+  if(player.name){ greet(); syncHud(); if(!seenIntro){ show('s-entry'); } else { enterMap(); } }
   else { show('s-entry'); }
 })();
 </script>
