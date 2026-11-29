@@ -38,6 +38,7 @@
 
 
 
+
 <link rel="icon" href="assets/favicon-nightcity.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-nightcity-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-nightcity-16.png" sizes="16x16" type="image/png">
@@ -1007,7 +1008,7 @@ html.no-fx *{animation:none!important;transition:none!important}
     { id:'06', x:380, y:880, name:'OlympClock', sub:'время · офлайн', district:'ДОКИ',
       desc:'Часы, расписание и таймер для олимпиад: один HTML, без интернета. Башня времени на старом причале.',
       game:'clock', gameName:'УСПЕЙ ДО НУЛЯ', note:'Останови таймер ровно на 0.00. Чем точнее — тем больше очков.' },
-    { id:'07', x:250, y:600, name:'School Journal', sub:'бумаги · учёт', district:'СТАРЫЙ ГОРОД',
+    { id:'07', x:350, y:720, name:'School Journal', sub:'бумаги · учёт', district:'СТАРЫЙ ГОРОД',
       desc:'Журнал посещаемости: отметки, подмены, выгрузки в Excel и PNG. Старая ратуша, где всё ещё живёт бумага.',
       game:'pairs', gameName:'НАЙДИ ПАРЫ', note:'Открывай по две клетки и собирай пары. Жизней нет — есть 22 хода на 8 пар. Лишний ход срезает очки.' },
     { id:'08', x:980, y:860, name:'link-audit', sub:'ссылки · аудит', district:'ДОКИ',
@@ -1365,9 +1366,9 @@ html.no-fx *{animation:none!important;transition:none!important}
     el('text',{x:476,y:644,class:'neon',filter:'url(#glow)','font-size':9}).textContent='NIGHT MARKET';
 
     /* ратуша 07 */
-    el('rect',{x:160,y:660,width:140,height:120,fill:'rgba(9,16,25,.95)',stroke:'rgba(255,184,77,.4)'});
-    el('rect',{x:190,y:690,width:80,height:60,fill:'none',stroke:'rgba(255,184,77,.35)'});
-    el('path',{d:'M200 660 V620 M260 660 V620',stroke:'rgba(255,184,77,.4)','stroke-width':3});
+    el('rect',{x:280,y:660,width:140,height:120,fill:'rgba(9,16,25,.95)',stroke:'rgba(255,184,77,.4)'});
+    el('rect',{x:310,y:690,width:80,height:60,fill:'none',stroke:'rgba(255,184,77,.35)'});
+    el('path',{d:'M320 660 V620 M380 660 V620',stroke:'rgba(255,184,77,.4)','stroke-width':3});
 
     /* башня времени 06 */
     el('rect',{x:340,y:820,width:80,height:100,fill:'rgba(9,16,25,.95)',stroke:'rgba(0,229,255,.4)'});
