@@ -56,6 +56,7 @@
 
 
 
+
 <link rel="icon" href="assets/favicon-nightcity.svg?v=6" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-nightcity-32.png?v=6" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-nightcity-16.png?v=6" sizes="16x16" type="image/png">
@@ -1564,10 +1565,10 @@ html.no-fx *{animation:none!important;transition:none!important}
           el('line',{x1:x-ROAD_W/2+1,y1:y+k,x2:x+ROAD_W/2-1,y2:y+k,stroke:'rgba(255,209,102,.55)','stroke-width':.6},g);
         }
         [
-          {axis:'h',dir:1, dx:ROAD_W/2+9, dy:ROAD_W/2+9},
-          {axis:'h',dir:-1,dx:-(ROAD_W/2+9),dy:-(ROAD_W/2+9)},
-          {axis:'v',dir:1, dx:-(ROAD_W/2+9),dy:ROAD_W/2+9},
-          {axis:'v',dir:-1,dx:ROAD_W/2+9, dy:-(ROAD_W/2+9)}
+          {axis:'h',dir:1, dx:-(ROAD_W/2+9),dy:ROAD_W/2+9},
+          {axis:'h',dir:-1,dx:ROAD_W/2+9, dy:-(ROAD_W/2+9)},
+          {axis:'v',dir:1, dx:-(ROAD_W/2+9),dy:-(ROAD_W/2+9)},
+          {axis:'v',dir:-1,dx:ROAD_W/2+9, dy:ROAD_W/2+9}
         ].forEach(function(c){
           var hg=el('g',{transform:'translate('+(x+c.dx)+' '+(y+c.dy)+')'},lightLayer);
           var lamps;
