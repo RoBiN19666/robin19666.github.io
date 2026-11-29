@@ -51,6 +51,7 @@
 
 
 
+
 <link rel="icon" href="assets/favicon-nightcity.svg?v=6" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-nightcity-32.png?v=6" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-nightcity-16.png?v=6" sizes="16x16" type="image/png">
@@ -383,14 +384,14 @@ button{font-family:inherit}
 .board-table tr.me td{background:rgba(0,229,255,.07);color:var(--text)}
 .board-table td.pos{color:var(--cyan);font-weight:700}
 .board-table td.sc{color:var(--lime);font-weight:700}
-.board-table{table-layout:fixed;width:100%;max-width:100%;min-width:0}
-.board-table th:nth-child(1){width:28px}
-.board-table th:nth-child(2){width:25%}
-.board-table th:nth-child(3){width:8%}
-.board-table th:nth-child(4){width:7%}
-.board-table th.lv{width:4.4%}
-.board-table th:last-child{width:9%}
-.board-table td:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board-table{table-layout:fixed;width:580px;max-width:100%;min-width:0;margin:0 auto}
+.board-table th:nth-child(1){width:120px}
+.board-table th:nth-child(2){width:65px}
+.board-table th:nth-child(3){width:50px}
+.board-table th.lv{width:30px}
+.board-table th:last-child{width:75px}
+.board-table td:nth-child(1){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board-table td .pos{display:inline-block;min-width:17px;margin-right:5px;color:var(--cyan);font-weight:700}
 .board-table th.lv,.board-table td.lv{padding:7px 2px;text-align:right;font-family:var(--m);font-size:7.5px}
 .board-table td.lv{color:var(--cyan)}
 .board-table td.lv.zero{color:var(--dim)}
@@ -626,14 +627,14 @@ html.no-fx *{animation:none!important;transition:none!important}
 @media (max-width:1150px){ .minimap{display:none} .maphead h1{font-size:34px} }
 
 @media (max-width:760px){
-  .board-table{font-size:8.5px}
+  .board-table{font-size:8.5px;width:100%}
   .board-table th,.board-table td{padding:7px 4px}
   .board-table th.lv,.board-table td.lv{display:none}
   .board-table .lvall{display:table-cell}
-  .board-table th:nth-child(4),.board-table td:nth-child(4),
+  .board-table th:nth-child(3),.board-table td:nth-child(3),
   .board-table th:last-child,.board-table td:last-child{display:none}
-  .board-table th:nth-child(2){width:34%}
-  .board-table th:nth-child(3){width:16%}
+  .board-table th:nth-child(1){width:46%}
+  .board-table th:nth-child(2){width:22%}
   .board-table .lvall{padding:6px 3px;font-size:6.5px;line-height:1.45;white-space:normal;color:var(--cyan)}
 }
 
@@ -754,7 +755,7 @@ html.no-fx *{animation:none!important;transition:none!important}
       <h1>NIGHT CITY<span>ACCESS</span></h1>
       <p>Девять узлов в сети, у каждого — своя игра. Взлом, тайминг, память, ICE и бесконечный режим с очками. Сначала представься: город должен знать, кого пускать.</p>
       <form class="field" id="nameForm" autocomplete="off">
-        <input id="nameInput" maxlength="18" placeholder="как тебя зовут?" aria-label="Твоё имя">
+        <input id="nameInput" maxlength="12" placeholder="как тебя зовут?" aria-label="Твоё имя">
         <button type="submit">Войти в город</button>
       </form>
       <div class="err" id="nameErr"></div>
@@ -929,7 +930,7 @@ html.no-fx *{animation:none!important;transition:none!important}
           <button class="icon-btn" type="button" id="boardClose">закрыть</button>
         </div>
       </div>
-      <div style="overflow-x:hidden;overflow-y:auto"><table class="board-table" id="boardTable"><thead><tr><th>#</th><th>оператор</th><th>всего</th><th>узлы</th><th class="lv" title="узел 01">01</th><th class="lv" title="узел 02">02</th><th class="lv" title="узел 03">03</th><th class="lv" title="узел 04">04</th><th class="lv" title="узел 05">05</th><th class="lv" title="узел 06">06</th><th class="lv" title="узел 07">07</th><th class="lv" title="узел 08">08</th><th class="lv" title="узел 09">09</th><th class="lvall">уровни</th><th>дата</th></tr></thead><tbody></tbody></table></div>
+      <div style="overflow-x:hidden;overflow-y:auto"><table class="board-table" id="boardTable"><thead><tr><th>оператор</th><th>всего</th><th>узлы</th><th class="lv" title="узел 01">01</th><th class="lv" title="узел 02">02</th><th class="lv" title="узел 03">03</th><th class="lv" title="узел 04">04</th><th class="lv" title="узел 05">05</th><th class="lv" title="узел 06">06</th><th class="lv" title="узел 07">07</th><th class="lv" title="узел 08">08</th><th class="lv" title="узел 09">09</th><th class="lvall">уровни</th><th>дата</th></tr></thead><tbody></tbody></table></div>
       <div class="board-place" id="boardPlace"></div>
       <div class="board-empty" id="boardEmpty">пока пусто — пройди узел, и имя появится здесь</div>
       <div class="board-status" id="boardStatus">загрузка…</div>
@@ -2246,7 +2247,7 @@ html.no-fx *{animation:none!important;transition:none!important}
     e.preventDefault();
     if(nameBusy) return;
     var v=$('#nameInput').value.trim().replace(/\s+/g,' ');
-    var err = v.length<2 ? 'минимум 2 символа' : badName(v);
+    var err = v.length<2 ? 'минимум 2 символа' : (v.length>12 ? 'максимум 12 символов' : badName(v));
     if(err){
       $('#nameErr').textContent = err;
       $('#nameForm').classList.add('bad');
@@ -2428,7 +2429,7 @@ html.no-fx *{animation:none!important;transition:none!important}
       var cur=m[key];
       var eb=normScores(e.b);
       if(!cur || (e.t||0)>(cur.t||0) || ((e.t||0)===(cur.t||0) && (e.s||0)>(cur.s||0))){
-        m[key]={n:String(e.n).slice(0,18),s:e.s|0,t:e.t|0,f:e.f|0,d:Number(e.d)||Date.now(),b:mergeScores(cur&&cur.b,eb)};
+        m[key]={n:String(e.n).slice(0,12),s:e.s|0,t:e.t|0,f:e.f|0,d:Number(e.d)||Date.now(),b:mergeScores(cur&&cur.b,eb)};
       } else if(eb){
         cur.b=mergeScores(cur.b,eb);
       }
@@ -2497,7 +2498,7 @@ html.no-fx *{animation:none!important;transition:none!important}
         lv+='<td class="lv'+(val===0?' zero':'')+'">'+(sb?(val||'·'):'—')+'</td>';
         lvAll+=(li?' · ':'')+(sb?(val||'·'):'—');
       }
-      tr.innerHTML='<td class="pos">'+(i+1)+'</td><td>'+String(e.n).replace(/[<>&]/g,'')+(e.virtual?' <span style="color:var(--dim)">(вы)</span>':'')+'</td><td class="sc">'+(e.t||0)+'</td><td>'+(e.f||0)+'/9</td>'+lv+'<td class="lvall">'+lvAll+'</td><td>'+dt.toLocaleDateString('ru-RU')+'</td>';
+      tr.innerHTML='<td><span class="pos">'+(i+1)+'</span>'+String(e.n).replace(/[<>&]/g,'')+(e.virtual?' <span style="color:var(--dim)">(вы)</span>':'')+'</td><td class="sc">'+(e.t||0)+'</td><td>'+(e.f||0)+'/9</td>'+lv+'<td class="lvall">'+lvAll+'</td><td>'+dt.toLocaleDateString('ru-RU')+'</td>';
       frag.appendChild(tr);
     }
     tb.appendChild(frag);
