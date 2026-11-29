@@ -42,6 +42,7 @@
 
 
 
+
 <link rel="icon" href="assets/favicon-nightcity.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-nightcity-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-nightcity-16.png" sizes="16x16" type="image/png">
@@ -777,8 +778,7 @@ html.no-fx *{animation:none!important;transition:none!important}
 
       <div class="maphead">
         <div class="k">карта доступа · сектор 04</div>
-        <h1>ПРИВЕТ, <span id="greetName">ГОСТЬ</span></h1>
-        <div class="greet" id="greetLine">выбери узел: у каждого своя игра</div>
+        <h1><span id="greetHi">ПРИВЕТ,</span> <span id="greetName">ГОСТЬ</span></h1>
         <div class="mprog" id="mprog">пройдено 0 / 9 · осталось 9</div>
       </div>
 
@@ -1795,10 +1795,10 @@ html.no-fx *{animation:none!important;transition:none!important}
     $('#statBar').style.width = Math.min(100, player.score/12) + '%';
   }
   function greet(){
+    var seenBefore = store.get('greeted',false) || frags.length>0 || seenDlg.indexOf('intro')>=0;
+    $('#greetHi').textContent = seenBefore ? 'С ВОЗВРАЩЕНИЕМ,' : 'ПРИВЕТ,';
     $('#greetName').textContent=(player.name||'гость').toUpperCase();
-    $('#greetLine').innerHTML = player.name
-      ? 'с возвращением, <b>'+player.name+'</b>. '+(frags.length?'выбери узел — у каждого своя игра.':'первый узел открыт, остальные — по мере прохождения.')
-      : 'выбери узел: у каждого своя игра';
+    store.set('greeted',true);
     syncHud();
   }
 
@@ -1839,8 +1839,29 @@ html.no-fx *{animation:none!important;transition:none!important}
 
   /* ---------- вход ---------- */
   if(player.name){ $('#nameInput').value=player.name; }
+  var nameBusy=false;
+  function proceedName(v){
+    player.name=v; store.set('name',v); Sound.click();
+    firstMusic();
+    if(!seenIntro){ $('#prologue').classList.add('on'); typePrologue(); }
+    else { greet(); enterMap(); }
+  }
+  function nameTakenLocal(v){
+    var key=v.toLowerCase();
+    return localList().some(function(e){ return String(e.n).toLowerCase()===key; });
+  }
+  function nameTakenGlobal(v){
+    return fetch(GLOBAL_GET,{headers:{'Accept':'application/json'}})
+      .then(function(r){ if(!r.ok) throw new Error('http'); return r.json(); })
+      .then(function(j){
+        var key=v.toLowerCase();
+        return boardFromResponse(j).some(function(e){ return String(e.n).toLowerCase()===key; });
+      })
+      .catch(function(){ return false; });
+  }
   $('#nameForm').addEventListener('submit',function(e){
     e.preventDefault();
+    if(nameBusy) return;
     var v=$('#nameInput').value.trim().replace(/\s+/g,' ');
     var err = v.length<2 ? 'минимум 2 символа' : badName(v);
     if(err){
@@ -1850,11 +1871,22 @@ html.no-fx *{animation:none!important;transition:none!important}
       Sound.bad();
       return;
     }
-    $('#nameErr').textContent=''; $('#nameForm').classList.remove('bad');
-    player.name=v; store.set('name',v); Sound.click();
-    firstMusic();
-    if(!seenIntro){ $('#prologue').classList.add('on'); typePrologue(); }
-    else { greet(); enterMap(); }
+    // своё текущее имя можно оставить без проверки
+    if(player.name && v.toLowerCase()===player.name.toLowerCase()){ proceedName(v); return; }
+    nameBusy=true;
+    $('#nameErr').textContent='проверяю ник…'; $('#nameForm').classList.remove('bad');
+    Promise.all([nameTakenLocal(v), nameTakenGlobal(v)]).then(function(res){
+      nameBusy=false;
+      if(res[0] || res[1]){
+        $('#nameErr').textContent='этот ник уже занят — выбери другой';
+        $('#nameForm').classList.add('bad');
+        $('#nameInput').focus();
+        Sound.bad();
+        return;
+      }
+      $('#nameErr').textContent=''; $('#nameForm').classList.remove('bad');
+      proceedName(v);
+    });
   });
   $('#renameBtn').addEventListener('click',function(){ show('s-entry'); $('#nameInput').focus(); });
   $('#soundBtn').addEventListener('click',function(){ Sound.toggle(); });
