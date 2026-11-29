@@ -21,6 +21,7 @@
 
 
 
+
 <link rel="icon" href="assets/favicon-nightcity.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-nightcity-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-nightcity-16.png" sizes="16x16" type="image/png">
@@ -395,6 +396,11 @@ button{font-family:inherit}
 }
 
 
+
+.rgrade{margin-top:7px;font-family:var(--m);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}
+.rgrade b{color:var(--lime);font-weight:700}
+.hud-grade b{color:var(--cyan)}
+
 /* диалоги */
 .dialogue{position:absolute;inset:0;z-index:62;display:none;place-items:center;padding:20px;
   background:radial-gradient(70% 60% at 50% 40%,rgba(0,40,60,.55),rgba(3,5,9,.98) 72%),#04060b}
@@ -513,7 +519,7 @@ button{font-family:inherit}
   .top .id{gap:6px;font-size:8px}
   .top .id .rank{display:none}
   .top .r{gap:7px;font-size:8px}
-  .hud-record,.hud-nodes,.hud-key{display:none}
+  .hud-record,.hud-nodes,.hud-key,.hud-grade{display:none}
   .icon-btn{padding:5px 6px;font-size:7px;letter-spacing:.08em}
   .ava{width:24px;height:24px;font-size:9px}
   .mprog{display:block}
@@ -521,7 +527,7 @@ button{font-family:inherit}
 @media (min-width:601px){ .mprog{display:none} }
 
 @media (max-height:520px){
-  .hud-record,.hud-nodes,.hud-key{display:none}
+  .hud-record,.hud-nodes,.hud-key,.hud-grade{display:none}
   .top{padding:6px 10px}
   .maphead .greet{display:none}
   .mprog{display:none}
@@ -617,7 +623,7 @@ button{font-family:inherit}
       <div class="r">
         <span class="hud-score">очки <b id="hudScore">0</b></span>
         <span class="hud-record">рекорд <b id="hudBest">0</b></span>
-        <span class="hud-nodes">узлов <b id="hudNodes">0 / 9</b></span><span class="hud-key">ключ <b id="hudFrags">0 / 9</b></span>
+        <span class="hud-nodes">узлов <b id="hudNodes">0 / 9</b></span><span class="hud-key">ключ <b id="hudFrags">0 / 9</b></span><span class="hud-grade">ранг <b id="hudGrade">—</b></span>
         <button class="icon-btn" type="button" id="boardBtn">рейтинг</button>
         <button class="icon-btn" type="button" id="finalBtn" hidden>финал</button>
         <button class="icon-btn" type="button" id="soundBtn">звук: вкл</button>
@@ -647,6 +653,7 @@ button{font-family:inherit}
       <div class="sidebar">
         <div class="pcard">
           <div class="row"><span>ранг</span><b id="statRank">новичок</b></div>
+          <div class="row"><span>средний ранг</span><b id="statGrade">—</b></div>
           <div class="row"><span>очки</span><b id="statScore">0</b></div>
           <div class="row"><span>рекорд</span><b class="ok" id="statBest">0</b></div>
           <div class="row"><span>узлов открыто</span><b id="statNodes">0 / 9</b></div>
@@ -675,6 +682,9 @@ button{font-family:inherit}
         <div class="game" id="npGame">игра: последовательности · бесконечный режим</div>
         <div class="row" style="display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)">
           <span>рекорд узла</span><b id="npBest" style="color:var(--lime)">0</b>
+          </div>
+        <div class="row" style="display:flex;justify-content:space-between;gap:8px;margin-top:4px;font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)">
+          <span>лучший ранг</span><b id="npGrade" style="color:var(--cyan)">—</b>
         </div>
         <div class="npgh"><span>github</span><b id="npGh">загрузка…</b></div>
         <div class="actions">
@@ -770,6 +780,7 @@ button{font-family:inherit}
       <div class="sc" id="rScore">0</div>
       <div class="sub" id="rSub">очков за сессию</div>
       <div class="rank" id="rRank">ранг: новичок</div>
+      <div class="rgrade" id="rGrade"></div>
       <div class="rstory" id="rStory"></div>
       <div class="row">
         <button type="button" id="rFinal" hidden>финал</button>
@@ -795,6 +806,29 @@ button{font-family:inherit}
   var seenIntro = store.get('intro', false);
   var seenDlg = store.get('seenDlg', []);
   var introShown = false;
+
+  var GRADE_REQ = {
+    '01':{S:450,A:300,B:150}, '02':{S:700,A:450,B:250}, '03':{S:450,A:300,B:150},
+    '04':{S:600,A:400,B:200}, '05':{S:500,A:300,B:150}, '06':{S:600,A:400,B:200},
+    '07':{S:650,A:500,B:350}, '08':{S:450,A:300,B:150}, '09':{S:550,A:350,B:200}
+  };
+  var GRADE_VAL = {S:4,A:3,B:2,C:1};
+  var grades = store.get('grades', {});
+  function gradeFor(id, score){
+    var r=GRADE_REQ[id]; if(!r) return 'C';
+    if(score>=r.S) return 'S';
+    if(score>=r.A) return 'A';
+    if(score>=r.B) return 'B';
+    return 'C';
+  }
+  function avgGrade(){
+    var sum=0,n=0;
+    NODES.forEach(function(nd){ var g=grades[nd.id]; if(g){ sum+=GRADE_VAL[g]||1; n++; } });
+    var v=n?sum/n:0;
+    var letter = v>=3.5?'S':v>=2.5?'A':v>=1.5?'B':'C';
+    return {v:v, letter:letter, n:n};
+  }
+
   function rank(s){
     if(s>=1200) return 'призрак';
     if(s>=600) return 'оператор';
@@ -1310,6 +1344,9 @@ button{font-family:inherit}
     var fb=$('#finalBtn'); if(fb) fb.hidden = frags.length<9;
     var mp=$('#mprog'); if(mp) mp.textContent='пройдено '+opened+' / 9 · осталось '+(9-opened);
     $('#statRank').textContent = rank(player.score);
+    var ag=avgGrade();
+    $('#hudGrade').textContent = ag.n ? (ag.letter+' '+ag.v.toFixed(1)) : '—';
+    $('#statGrade').textContent = ag.n ? (ag.letter+' '+ag.v.toFixed(1)) : '—';
     $('#statScore').textContent = player.score;
     $('#statBest').textContent = bestTotal;
     $('#statNodes').textContent = opened + ' / 9 · осталось ' + (9-opened);
@@ -1405,6 +1442,7 @@ button{font-family:inherit}
     }
     $('#npGame').textContent='игра: '+n.gameName;
     $('#npBest').textContent=bests[id]||0;
+    $('#npGrade').textContent=grades[id]||'—';
     $('.npgh').style.display='';
     $('#npGh').textContent='загрузка…';
     ghLoad(id, function(d){ if(current===id) renderGh(id,d); });
@@ -1689,14 +1727,32 @@ button{font-family:inherit}
     ]}
   };
 
+
+  var GRADE_LINES = {
+    '01':{S:'Стена не треснула — ты прошёл её насквозь. Ни одной потерянной жизни.', A:'Стена поддалась быстро. Пара царапин, но город это запомнит.', B:'Пришлось бить несколько раз. Зато пробил.', C:'Стена тебя потрепала. Но дверь всё-таки открылась.'},
+    '02':{S:'Туннель держался идеально. Ты не дал ему упасть ни разу.', A:'Туннель держался. Пара просадок — не в счёт.', B:'Туннель качало. Ты выровнял его в последний момент.', C:'Туннель падал, но ты каждый раз поднимал его снова.'},
+    '03':{S:'Последовательность собралась с первого раза. Чистая работа.', A:'Пара лишних кликов — но узел вскрыт.', B:'Пришлось попотеть: коды путались, ты — нет.', C:'Ты вскрыл узел, но код сопротивлялся до конца.'},
+    '04':{S:'Сигнал поймал без единого промаха. Радар тебя запомнил.', A:'Сигнал пойман. Один промах — и всё равно чисто.', B:'Сигналы уходили, но ты успевал.', C:'Сенсор горел, сигналы терялись. Но ты не сдался.'},
+    '05':{S:'Ни один пакет не упал. ICE даже не понял, что его обошли.', A:'Пакеты пойманы, ICE не тронут. Хорошая работа.', B:'Часть пакетов разбилась, но узел твой.', C:'Пакеты падали, ICE шипел. Ты дошёл на последних жизнях.'},
+    '06':{S:'Ты остановил таймер точно на нуле. Ни одного промаха.', A:'Почти идеально. Доли секунды — но город прощает.', B:'Таймер уходил, ты догонял. Получилось.', C:'Время утекало сквозь пальцы, но ключ у тебя.'},
+    '07':{S:'Все пары собраны с минимумом ходов. Память — твой инструмент.', A:'Пары сложились быстро. Пара лишних ходов.', B:'Пришлось помучиться, но журнал собран.', C:'Ты собрал пары на последних ходах. Зато собрал.'},
+    '08':{S:'Ни одной ложной ссылки. Аудит чистый, как отчёт.', A:'Битые найдены, живые не тронуты. Почти идеально.', B:'Ошибся пару раз, но отчёт всё равно ушёл.', C:'Аудит был грязным, но битые ты нашёл.'},
+    '09':{S:'Сургуч не ушёл ни разу. Открытка собрана идеально.', A:'Почти все поймал. Открытка вышла.', B:'Сургуч вырывался, но ты успевал.', C:'Сургуч остывал, но открытка всё-таки закрылась.'}
+  };
+
   var dlgSteps=[], dlgI=0, dlgDone=null, dlgTimer=null, dlgTyping=false, dlgFull='';
 
-  function playDialogue(key, onDone, force){
+  function playDialogue(key, onDone, force, stepsOverride){
     var d=DLG[key];
     if(!d){ if(onDone) onDone(); return; }
     if(!force && seenDlg.indexOf(key)>=0){ if(onDone) onDone(); return; }
     if(seenDlg.indexOf(key)<0){ seenDlg.push(key); store.set('seenDlg', seenDlg); }
-    dlgSteps = d.steps.map(function(x){ return Object.assign({}, x); });
+    dlgSteps = (stepsOverride||d.steps||[]).map(function(x){ return Object.assign({}, x); });
+    if(GRADE_LINES[key]){
+      var g=grades[key]||'C';
+      var line=GRADE_LINES[key][g];
+      if(line) dlgSteps.splice(1,0,{who:'МИРА', text:line});
+    }
     dlgI=0; dlgDone=onDone;
     $('#dialogue').classList.add('on');
     dlgRender();
@@ -1787,7 +1843,36 @@ button{font-family:inherit}
   });
 
   function playEnding(force){
-    playDialogue('ending', function(){ store.set('ending', true); show('s-map'); syncHud(); }, force);
+    var ag=avgGrade();
+    var V={
+      S:{ ice:'Ты прошёл чисто. Даже я не нашёл, за что тебя зацепить. Город запомнит это имя.',
+          mira:'Призрак. Так называют тех, кто прошёл и не оставил следов.',
+          sys:'Сеть не заканчивается картой. Но теперь у тебя есть имя.',
+          fin:'Ты вернулся на карту. Узлы всё ещё здесь. Следующая дверь уже ждёт — и она знает, как тебя зовут.' },
+      A:{ ice:'Ты дошёл. Город видел твои ошибки, но не все.',
+          mira:'Оператор. Ещё не призрак, но уже не новичок.',
+          sys:'Дверь открыта. ICE отступил — не ушёл.',
+          fin:'Ты вернулся на карту. Узлы всё ещё здесь: можно пройти снова, набрать очки и попробовать другие ответы. Но следующая дверь уже ждёт.' },
+      B:{ ice:'Ты дошёл. Но город видел каждый твой промах.',
+          mira:'Бегун. Ещё не оператор, но уже не новичок.',
+          sys:'Дверь открыта. ICE отступил, но он вернётся.',
+          fin:'Ты вернулся на карту. Узлы всё ещё здесь. В следующий раз город будет внимательнее — и ты тоже.' },
+      C:{ ice:'Ключ собрался. Дверь скрипела, но открылась.',
+          mira:'Новичок с ключом — это уже опасно.',
+          sys:'Город пустил. В следующий раз он будет внимательнее.',
+          fin:'Ты вернулся на карту. Узлы всё ещё здесь — можно пройти заново и доказать, что это не случайность.' }
+    }[ag.letter];
+    var steps=[
+      {who:'СИСТЕМА', kick:'десятая дверь · финал', text:'Девять фрагментов сложились. Ключ собрался. Десятая дверь открылась без замка.'},
+      {who:'ICE', kick:'неизвестный канал', text:V.ice, choices:[
+        {label:'Кто ты?', reply:'Я — то, что осталось от первого оператора. Я тоже собирал ключи. Девять. Потом десятую дверь пришлось закрыть изнутри.'},
+        {label:'Мне всё равно, кто ты.', reply:'Тогда ты уже готов. Дверь не спрашивает имя.'}
+      ]},
+      {who:'МИРА', text:V.mira},
+      {who:'СИСТЕМА', text:V.sys},
+      {final:true, title:'ПРОДОЛЖЕНИЕ <span>СЛЕДУЕТ…</span>', text:V.fin+' Средний ранг: '+ag.letter+' ('+ag.v.toFixed(1)+' / 4).'}
+    ];
+    playDialogue('ending', function(){ store.set('ending', true); show('s-map'); syncHud(); }, force, steps);
   }
 
   function afterNodeScene(node){
@@ -1859,6 +1944,13 @@ button{font-family:inherit}
     $('#rTitle').innerHTML = title || 'УЗЕЛ <span>ВСКРЫТ</span>';
     $('#rScore').textContent = gameScore;
     $('#rSub').textContent = 'очков за сессию · узел '+(node?node.id:'');
+    var nodeGrade = node ? gradeFor(node.id, gameScore) : 'C';
+    if(node){
+      var old=grades[node.id];
+      if(!old || GRADE_VAL[nodeGrade] > GRADE_VAL[old]){ grades[node.id]=nodeGrade; store.set('grades',grades); }
+    }
+    var avgNow=avgGrade();
+    $('#rGrade').innerHTML = 'оценка узла: <b>'+nodeGrade+'</b> · средний ранг: <b>'+avgNow.letter+' '+avgNow.v.toFixed(1)+'</b>';
     $('#rRank').textContent = 'ранг: '+rank(gameScore);
     document.getElementById('s-result').classList.add('on');
     Sound.end();
