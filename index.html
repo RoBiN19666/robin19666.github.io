@@ -25,16 +25,12 @@
 
 
 
+
 <link rel="icon" href="assets/favicon-nightcity.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-nightcity-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-nightcity-16.png" sizes="16x16" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon-nightcity.png">
 <meta name="theme-color" content="#05070c">
-<meta name="robots" content="index,follow">
-<meta name="author" content="RoBiN19666">
-<meta name="yandex-verification" content="02655440f1098136" />
-<meta name="google-site-verification" content="KS1NDVQuPBlyh771tLCpO18HSLXWzOl5NVW0wC0iM6I" />
-<link rel="sitemap" type="application/xml" href="/sitemap.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -643,6 +639,7 @@ button{font-family:inherit}
         <span class="hud-nodes">узлов <b id="hudNodes">0 / 9</b></span><span class="hud-key">ключ <b id="hudFrags">0 / 9</b></span><span class="hud-grade">ранг <b id="hudGrade">—</b></span>
         <button class="icon-btn" type="button" id="boardBtn">рейтинг</button>
         <button class="icon-btn" type="button" id="finalBtn" hidden>финал</button>
+        <button class="icon-btn" type="button" id="fsBtn" aria-label="Полный экран" title="Полный экран">⛶</button>
         <button class="icon-btn" type="button" id="soundBtn">звук: вкл</button>
         <button class="icon-btn" type="button" id="renameBtn">сменить имя</button>
       </div>
@@ -874,10 +871,35 @@ button{font-family:inherit}
       gn.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d);
       o.connect(gn); gn.connect(c.destination); o.start(); o.stop(c.currentTime+d+.02);
     }
+    function tone(f,d,type,g,delay){
+      if(delay) setTimeout(function(){ beep(f,d,type,g); }, delay);
+      else beep(f,d,type,g);
+    }
+    function slide(f1,f2,d,g){
+      if(!on) return; var c=ac(); if(!c) return;
+      var o=c.createOscillator(), gn=c.createGain();
+      o.type='sawtooth';
+      o.frequency.setValueAtTime(f1,c.currentTime);
+      o.frequency.exponentialRampToValueAtTime(f2,c.currentTime+d);
+      gn.gain.setValueAtTime(.0001,c.currentTime);
+      gn.gain.exponentialRampToValueAtTime(g||.03,c.currentTime+.04);
+      gn.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d);
+      o.connect(gn); gn.connect(c.destination); o.start(); o.stop(c.currentTime+d+.02);
+    }
     return {
       get on(){ return on; },
       toggle(){ on=!on; store.set('sound',on); var b=$('#soundBtn'); if(b) b.textContent='звук: '+(on?'вкл':'выкл'); if(on) this.click(); return on; },
       click(){ beep(320,.05,'square',.02); },
+      ui(){ beep(520,.035,'square',.012); },
+      dlg(){ beep(760,.03,'sine',.009); },
+      choice(){ beep(600,.05,'triangle',.02); tone(880,.06,'triangle',.018,70); },
+      grade(g){
+        var map={S:[660,880,1100,1320],A:[550,660,880],B:[440,550],C:[330,280]};
+        var seq=map[g]||map.C;
+        seq.forEach(function(f,i){ tone(f,.09,'triangle',.03,i*95); });
+      },
+      ending(){ slide(220,70,.9,.035); },
+      fullscreen(){ beep(420,.05,'square',.02); tone(760,.06,'square',.018,70); },
       good(){ beep(660,.08,'triangle',.04); setTimeout(function(){beep(990,.09,'triangle',.035);},60); },
       bad(){ beep(160,.16,'sawtooth',.04); },
       end(){ beep(200,.25,'sawtooth',.04); }
@@ -978,6 +1000,34 @@ button{font-family:inherit}
     return null;
   }
   function cleanName(v){ return badName(v) ? 'оператор' : String(v).trim().slice(0,18); }
+
+
+  /* ---------- полный экран ---------- */
+  (function(){
+    var btn=$('#fsBtn'); if(!btn) return;
+    var el=document.documentElement;
+    var req=el.requestFullscreen||el.webkitRequestFullscreen;
+    var exit=document.exitFullscreen||document.webkitExitFullscreen;
+    if(!req){ btn.style.display='none'; return; }
+    function active(){ return document.fullscreenElement||document.webkitFullscreenElement; }
+    function paint(){ btn.textContent=active()?'⤡':'⛶'; btn.setAttribute('aria-label', active()?'Выйти из полного экрана':'Полный экран'); }
+    function toggle(){
+      try{
+        if(!active()){ var p=req.call(el); if(p&&p.catch) p.catch(function(){}); }
+        else if(exit){ exit.call(document); }
+      }catch(e){}
+      Sound.fullscreen();
+    }
+    btn.addEventListener('click',toggle);
+    document.addEventListener('fullscreenchange',paint);
+    document.addEventListener('webkitfullscreenchange',paint);
+    document.addEventListener('keydown',function(e){
+      if(e.key!=='f' && e.key!=='F' && e.key!=='а' && e.key!=='А') return;
+      var t=document.activeElement;
+      if(t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+      toggle();
+    });
+  })();
 
   /* ---------- курсор ---------- */
   (function(){
@@ -1446,6 +1496,7 @@ button{font-family:inherit}
   var current=null;
   function openNode(id){
     current=id;
+    Sound.ui();
     var wasDone = frags.indexOf(id)>=0;
     $('#npPlay').textContent = wasDone ? 'Пройти снова' : 'Войти в узел';
     $('#npPlay').disabled=false;
@@ -1687,9 +1738,10 @@ button{font-family:inherit}
     fetchGlobal(false);
   }
   $('#boardBtn').addEventListener('click',openBoard);
-  $('#boardRefresh').addEventListener('click',function(){ fetchGlobal(true); });
+  $('#boardRefresh').addEventListener('click',function(){ Sound.ui(); fetchGlobal(true); });
   function setBoardView(v){
     boardView=v;
+    Sound.ui();
     $('#boardTop').classList.toggle('on', v==='top');
     $('#boardNear').classList.toggle('on', v==='near');
     renderBoard(mergeBoards(boardState.list, localList()));
@@ -1829,6 +1881,7 @@ button{font-family:inherit}
     }
     dlgI=0; dlgDone=onDone;
     $('#dialogue').classList.add('on');
+    Sound.dlg();
     dlgRender();
   }
 
@@ -1861,6 +1914,7 @@ button{font-family:inherit}
       b.type='button'; b.textContent=c.label;
       b.addEventListener('click',function(e){
         e.stopPropagation();
+        Sound.choice();
         if(c.role) store.set('role', c.role);
         dlgSteps.splice(dlgI+1,0,{who:st.who, kick:'ответ', text:c.reply});
         dlgI++;
@@ -1886,6 +1940,7 @@ button{font-family:inherit}
       b.addEventListener('click',function(e){ e.stopPropagation(); closeDialogue(); });
       $('#dlgChoices').appendChild(b);
       $('#dlgHint').textContent='';
+      Sound.ending();
       return;
     }
     dlgType(st.text, st);
@@ -2025,6 +2080,7 @@ button{font-family:inherit}
     }
     var avgNow=avgGrade();
     $('#rGrade').innerHTML = 'оценка узла: <b>'+nodeGrade+'</b> · средний ранг: <b>'+avgNow.letter+' '+avgNow.v.toFixed(1)+'</b>';
+    Sound.grade(nodeGrade);
     $('#rRank').textContent = 'ранг: '+rank(gameScore);
     document.getElementById('s-result').classList.add('on');
     Sound.end();
