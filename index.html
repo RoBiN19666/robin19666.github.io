@@ -27,6 +27,7 @@
 
 
 
+
 <link rel="icon" href="assets/favicon-nightcity.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-nightcity-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-nightcity-16.png" sizes="16x16" type="image/png">
@@ -2099,6 +2100,26 @@ button{font-family:inherit}
   $('#rAgain').addEventListener('click',function(){ document.getElementById('s-result').classList.remove('on'); if(gameNode) openGame(gameNode.id); });
   $('#rBack').addEventListener('click',leaveResult);
   document.addEventListener('keydown',function(e){ if(e.key==='Escape' && gameShell.classList.contains('on')){ clearAll(); show('s-map'); } });
+
+  function isField(el){ el=el||document.activeElement; return !!(el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)); }
+  document.addEventListener('keydown',function(e){
+    if(isField()) return;
+    if(e.key==='Escape'){
+      if($('#dialogue').classList.contains('on')){ e.preventDefault(); closeDialogue(); return; }
+      if($('#board').classList.contains('on')){ e.preventDefault(); $('#board').classList.remove('on'); return; }
+      if($('#finale').classList.contains('on')){ e.preventDefault(); closeFinale(); return; }
+      if($('#nodepanel').classList.contains('on')){ e.preventDefault(); $('#nodepanel').classList.remove('on'); return; }
+      if($('#prologue').classList.contains('on')){ e.preventDefault(); closePrologue(); return; }
+      if(document.getElementById('s-result').classList.contains('on')){ e.preventDefault(); leaveResult(); return; }
+      return;
+    }
+    if(e.key==='Enter'){
+      if($('#dialogue').classList.contains('on')) return;
+      if($('#prologue').classList.contains('on')){ e.preventDefault(); closePrologue(); return; }
+      if(document.getElementById('s-result').classList.contains('on')){ e.preventDefault(); leaveResult(); return; }
+      if($('#nodepanel').classList.contains('on') && !$('#npPlay').disabled){ e.preventDefault(); $('#npPlay').click(); return; }
+    }
+  });
 
   function titleBlock(kick,title,sub){
     return '<div class="gtitle"><div class="k">'+kick+'</div><h2>'+title+'</h2></div>'+(sub?'<div class="gmsg" id="gMsg">'+sub+'</div>':'<div class="gmsg" id="gMsg"></div>');
