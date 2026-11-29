@@ -33,6 +33,7 @@
 
 
 
+
 <link rel="icon" href="assets/favicon-nightcity.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-nightcity-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-nightcity-16.png" sizes="16x16" type="image/png">
@@ -2646,7 +2647,7 @@ button{font-family:inherit}
   /* 9. поймай сургуч */
   GAMES.seal=function(api){
     var score=0,lives=3,running=true,hits=0;
-    arena.innerHTML = titleBlock('узел 09 · greeting-card','ПОЙМАЙ <span>СУРГУЧ</span>','кликай сургуч, пока он не улетел')+
+    arena.innerHTML = titleBlock('узел 09 · greeting-card','ПОЙМАЙ <span>СУРГУЧ</span>','кликай по сургучу — каждый клик сбрасывает таймер')+
       '<div class="sealbox" id="sealbox"><div class="envelope"></div><div class="seal" id="seal"><span class="seal-ring" id="sealRing"></span>R</div></div><div class="gmsg" id="gMsg">кликай по сургучу</div>';
     var box=$('#sealbox'), seal=$('#seal');
     function move(){
