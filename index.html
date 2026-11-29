@@ -53,6 +53,7 @@
 
 
 
+
 <link rel="icon" href="assets/favicon-nightcity.svg?v=6" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-nightcity-32.png?v=6" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-nightcity-16.png?v=6" sizes="16x16" type="image/png">
@@ -1722,21 +1723,30 @@ html.no-fx *{animation:none!important;transition:none!important}
     return {base:q, x:q.x-Math.sin(rad)*it.curLane, y:q.y+Math.cos(rad)*it.curLane, ang:ang};
   }
   function makeTurn(it,node,type){
-    var axis=it.path.axis, dir=it.dir;
+    var axis=it.path.axis, dir=it.dir, lane=it.lane;
     var newAxis,newDir;
-    if(axis==='h'){
-      newAxis='v'; newDir=(type==='right')?dir:-dir;
-    } else {
-      newAxis='h'; newDir=(type==='right')?-dir:dir;
-    }
+    if(axis==='h'){ newAxis='v'; newDir=(type==='right')?dir:-dir; }
+    else { newAxis='h'; newDir=(type==='right')?-dir:dir; }
     var np=newAxis==='h'?trafficH[node.y]:trafficV[node.x];
     if(!np) return null;
-    var target;
-    if(newAxis==='h') target={x:node.x,y:node.y+(newDir>0?it.lane:-it.lane)};
-    else target={x:node.x+(newDir>0?-it.lane:it.lane),y:node.y};
+    // смещение полос: для горизонтали — по y, для вертикали — по x
+    var inLat  = axis==='h'  ? (dir>0?lane:-lane)  : (dir>0?-lane:lane);
+    var outLat = newAxis==='h'? (newDir>0?lane:-lane) : (newDir>0?-lane:lane);
+    var ahead=8;
+    var target,c;
+    var cLat=(type==='right')?inLat:-inLat;
+    if(newAxis==='h'){
+      target={x:node.x+newDir*ahead, y:node.y+outLat};
+      c={x:node.x+outLat, y:node.y+cLat};
+    } else {
+      target={x:node.x+outLat, y:node.y+newDir*ahead};
+      c={x:node.x+cLat, y:node.y+outLat};
+    }
     var pose=carPose(it);
-    return {t:0,p0:{x:pose.x,y:pose.y},p1:target,c:{x:node.x,y:node.y},dur:0.32+Math.random()*0.22,
-      path:np,dir:newDir,axis:newAxis,nodeCoord:(newAxis==='h'?node.x:node.y),type:type};
+    var da=(type==='right')?90:-90;
+    return {t:0,p0:{x:pose.x,y:pose.y},p1:target,c:c,a0:pose.ang,a1:pose.ang+da,dur:0.32+Math.random()*0.22,
+      path:np,dir:newDir,axis:newAxis,nodeCoord:(newAxis==='h'?node.x:node.y),
+      endD:(newAxis==='h'?node.x:node.y)+newDir*ahead,type:type};
   }
   function oncomingNear(it,node){
     var axis=it.path.axis, nc=axis==='h'?node.x:node.y;
@@ -1932,14 +1942,12 @@ html.no-fx *{animation:none!important;transition:none!important}
           var u=Math.min(1,T.t), v=1-u;
           var tx=v*v*T.p0.x+2*v*u*T.c.x+u*u*T.p1.x;
           var ty=v*v*T.p0.y+2*v*u*T.c.y+u*u*T.p1.y;
-          var dx=2*v*(T.c.x-T.p0.x)+2*u*(T.p1.x-T.c.x);
-          var dy=2*v*(T.c.y-T.p0.y)+2*u*(T.p1.y-T.c.y);
-          var ta=Math.atan2(dy,dx)*180/Math.PI;
+          var ta=T.a0+(T.a1-T.a0)*u;
           it.el.setAttribute('transform','translate('+tx+' '+ty+') rotate('+ta+')');
           var edt=Math.min(tx,1600-tx,ty,1000-ty);
           it.el.setAttribute('opacity', edt<90?Math.max(0,edt/90):1);
           if(u>=1){
-            it.path=T.path; it.dir=T.dir; it.d=T.nodeCoord;
+            it.path=T.path; it.dir=T.dir; it.d=T.endD;
             it.turn=null; it.curLane=it.lane; it.pass=0;
           }
           continue;
