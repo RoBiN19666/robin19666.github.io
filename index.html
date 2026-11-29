@@ -46,6 +46,7 @@
 
 
 
+
 <link rel="icon" href="assets/favicon-nightcity.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-nightcity-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-nightcity-16.png" sizes="16x16" type="image/png">
@@ -1363,11 +1364,10 @@ html.no-fx *{animation:none!important;transition:none!important}
 
   /* ---------- город ---------- */
   var world = $('#world'), nodesLayer = $('#nodesLayer');
-  var TRAFFIC_LIGHTS = [
-    {x:740,y:640,off:0},{x:900,y:300,off:3},{x:1240,y:200,off:6},
-    {x:1120,y:700,off:9},{x:620,y:700,off:2},{x:380,y:800,off:5},
-    {x:220,y:720,off:8},{x:980,y:800,off:11},{x:740,y:400,off:1}
-  ];
+  var ROAD_X=[150,460,820,1360];
+  var ROAD_Y=[100,415,580,950];
+  var ROAD_W=16;
+  var INTERSECTIONS=[];
   var seed = 19666;
   function rnd(){ seed = (seed*1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
 
@@ -1386,24 +1386,12 @@ html.no-fx *{animation:none!important;transition:none!important}
     el('path',{d:'M-40 430 C 360 412 660 470 980 452 C 1260 436 1440 470 1640 450',fill:'none',stroke:'rgba(0,229,255,.35)','stroke-width':2});
     el('path',{d:'M-40 532 C 360 512 660 570 980 552 C 1260 536 1440 572 1640 552',fill:'none',stroke:'rgba(0,229,255,.25)','stroke-width':2});
 
-    /* мосты */
-    [380,740,1120,1420].forEach(function(bx){
-      el('rect',{x:bx-14,y:404,width:28,height:156,fill:'rgba(9,16,25,.95)',stroke:'rgba(0,229,255,.3)'});
-      el('line',{x1:bx-14,y1:430,x2:bx+14,y2:430,stroke:'rgba(255,184,77,.5)'});
-      el('line',{x1:bx-14,y1:532,x2:bx+14,y2:532,stroke:'rgba(255,184,77,.5)'});
+    /* мосты под дорогами */
+    ROAD_X.forEach(function(bx){
+      el('rect',{x:bx-13,y:404,width:26,height:156,fill:'rgba(9,16,25,.95)',stroke:'rgba(0,229,255,.3)'});
+      el('line',{x1:bx-13,y1:430,x2:bx+13,y2:430,stroke:'rgba(255,184,77,.5)'});
+      el('line',{x1:bx-13,y1:532,x2:bx+13,y2:532,stroke:'rgba(255,184,77,.5)'});
     });
-
-    /* улицы */
-    var roads=el('g',{});
-    [300,620,900,1200,1500].forEach(function(x){
-      el('line',{x1:x,y1:0,x2:x,y2:1000,stroke:'rgba(0,229,255,.10)','stroke-width':2},roads);
-      el('line',{x1:x,y1:0,x2:x,y2:1000,stroke:'rgba(0,229,255,.18)','stroke-width':1,'stroke-dasharray':'2 14'},roads);
-    });
-    [200,400,600,800,950].forEach(function(y){
-      el('line',{x1:0,y1:y,x2:1600,y2:y,stroke:'rgba(0,229,255,.10)','stroke-width':2},roads);
-      el('line',{x1:0,y1:y,x2:1600,y2:y,stroke:'rgba(0,229,255,.18)','stroke-width':1,'stroke-dasharray':'2 14'},roads);
-    });
-    el('path',{d:'M240 160 H1360 V880 H240 Z',fill:'none',stroke:'rgba(255,184,77,.22)','stroke-width':2,'stroke-dasharray':'14 10'},roads);
 
     /* кварталы */
     var excl=[
@@ -1418,13 +1406,25 @@ html.no-fx *{animation:none!important;transition:none!important}
       }
       return false;
     }
+    function onRoad(x,y,w,h){
+      for(var i=0;i<ROAD_X.length;i++){
+        var rx=ROAD_X[i];
+        if(x < rx+ROAD_W/2+3 && x+w > rx-ROAD_W/2-3) return true;
+      }
+      for(var j=0;j<ROAD_Y.length;j++){
+        var ry=ROAD_Y[j];
+        if(y < ry+ROAD_W/2+3 && y+h > ry-ROAD_W/2-3) return true;
+      }
+      return false;
+    }
     var blocks=el('g',{});
     for(var bx=60;bx<1560;bx+=52){
       for(var by=70;by<960;by+=46){
         if(bx>220 && bx<1380 && by>150 && by<890 && Math.random()<0.18) continue;
         if(Math.random()<0.25) continue;
-        var w=26+Math.random()*22, h=16+Math.random()*20;
+        var w=24+Math.random()*34, h=16+Math.random()*24;
         if(blocked(bx,by,w,h)) continue;
+        if(onRoad(bx,by,w,h)) continue;
         if(by>420 && by<545) continue;
         var lit=Math.random()>0.8;
         var r=el('rect',{x:bx,y:by,width:w,height:h,fill:lit?'rgba(255,43,214,.06)':'rgba(9,16,25,.92)',
@@ -1495,37 +1495,43 @@ html.no-fx *{animation:none!important;transition:none!important}
     /* метро-линия */
     el('path',{d:'M220 720 H380 V800 H740 V640 H900 V300',fill:'none',stroke:'rgba(0,229,255,.22)','stroke-width':1.5,'stroke-dasharray':'6 6'});
 
-    /* маршруты */
-    var routes=[
-      'M1180 760 L1180 800 L740 800 L740 640',
-      'M740 640 L740 400 L900 400 L900 300',
-      'M900 300 L900 200 L1240 200',
-      'M1240 200 L1240 600 L1120 600 L1120 700 L620 700 L560 700',
-      'M560 700 L560 800 L380 800 L380 880',
-      'M380 880 L380 720 L220 720',
-      'M220 720 L220 800 L980 800 L980 860',
-      'M980 860 L740 860 L740 400 L620 400 L620 320'
-    ];
-    window.ROAD_PATHS=routes.slice();
+    /* дорожная сетка */
     var roadLayer=el('g',{class:'roads'});
-    routes.forEach(function(d){
-      el('path',{d:d,fill:'none',stroke:'rgba(0,0,0,.55)','stroke-width':22,'stroke-linecap':'round','stroke-linejoin':'round',transform:'translate(3 4)'},roadLayer);
-      el('path',{d:d,fill:'none',stroke:'rgba(0,229,255,.18)','stroke-width':20,'stroke-linecap':'round','stroke-linejoin':'round'},roadLayer);
-      el('path',{d:d,fill:'none',stroke:'#05080d','stroke-width':18,'stroke-linecap':'round','stroke-linejoin':'round'},roadLayer);
-      el('path',{d:d,fill:'none',stroke:'#1a2734','stroke-width':15,'stroke-linecap':'round','stroke-linejoin':'round'},roadLayer);
-      el('path',{d:d,fill:'none',stroke:'#0b1118','stroke-width':12,'stroke-linecap':'round','stroke-linejoin':'round'},roadLayer);
-      el('path',{d:d,fill:'none',stroke:'rgba(255,184,77,.38)','stroke-width':1,'stroke-dasharray':'2 5'},roadLayer);
+    function drawRoad(d){
+      el('path',{d:d,fill:'none',stroke:'#05080d','stroke-width':18,'stroke-linecap':'round'},roadLayer);
+      el('path',{d:d,fill:'none',stroke:'#1a2734','stroke-width':15,'stroke-linecap':'round'},roadLayer);
+      el('path',{d:d,fill:'none',stroke:'#0b1118','stroke-width':12,'stroke-linecap':'round'},roadLayer);
+      el('path',{d:d,fill:'none',stroke:'rgba(0,229,255,.16)','stroke-width':16,'stroke-linecap':'round'},roadLayer);
       el('path',{d:d,fill:'none',stroke:'rgba(255,209,102,.72)','stroke-width':1.2,'stroke-dasharray':'6 7'},roadLayer);
-    });
+    }
+    ROAD_Y.forEach(function(y){ drawRoad('M0 '+y+' H1600'); });
+    ROAD_X.forEach(function(x){ drawRoad('M'+x+' 0 V1000'); });
+    window.ROAD_PATHS=[];
+
+    /* перекрёстки: вафельница + светофоры по направлениям */
     var lightLayer=el('g',{class:'lights'});
-    TRAFFIC_LIGHTS.forEach(function(l){
-      var g=el('g',{transform:'translate('+l.x+' '+l.y+')'},lightLayer);
-      el('rect',{x:-2.8,y:-22,width:5.6,height:22,rx:1,fill:'#060a0f',stroke:'rgba(0,229,255,.35)','stroke-width':.7},g);
-      l.lamps={
-        red:el('circle',{cx:0,cy:-18,r:3.1,fill:'rgba(255,43,214,.25)'},g),
-        yellow:el('circle',{cx:0,cy:-12,r:3.1,fill:'rgba(255,184,77,.25)'},g),
-        green:el('circle',{cx:0,cy:-6,r:3.1,fill:'#39e6a0'},g)
-      };
+    INTERSECTIONS=[];
+    ROAD_X.forEach(function(x){
+      ROAD_Y.forEach(function(y){
+        var it={x:x,y:y,off:((x*0.017+y*0.011)%16),heads:[]};
+        var g=el('g',{});
+        el('rect',{x:x-ROAD_W/2,y:y-ROAD_W/2,width:ROAD_W,height:ROAD_W,fill:'#0b1118'},g);
+        for(var k=-ROAD_W/2+4;k<=ROAD_W/2-4;k+=4){
+          el('line',{x1:x+k,y1:y-ROAD_W/2+1,x2:x+k,y2:y+ROAD_W/2-1,stroke:'rgba(255,209,102,.55)','stroke-width':.6},g);
+          el('line',{x1:x-ROAD_W/2+1,y1:y+k,x2:x+ROAD_W/2-1,y2:y+k,stroke:'rgba(255,209,102,.55)','stroke-width':.6},g);
+        }
+        [[-1,-1,'h'],[1,-1,'v'],[-1,1,'v'],[1,1,'h']].forEach(function(c){
+          var hx=x+c[0]*(ROAD_W/2+6), hy=y+c[1]*(ROAD_W/2+6);
+          var hg=el('g',{transform:'translate('+hx+' '+hy+')'},lightLayer);
+          el('rect',{x:-2,y:-12,width:4,height:12,rx:.8,fill:'#060a0f',stroke:'rgba(0,229,255,.35)','stroke-width':.6},hg);
+          it.heads.push({axis:c[2],lamps:{
+            red:el('circle',{cx:0,cy:-9.5,r:2,fill:'rgba(255,43,214,.2)'},hg),
+            yellow:el('circle',{cx:0,cy:-5.5,r:2,fill:'rgba(255,184,77,.2)'},hg),
+            green:el('circle',{cx:0,cy:-1.5,r:2,fill:'rgba(57,230,160,.2)'},hg)
+          }});
+        });
+        INTERSECTIONS.push(it);
+      });
     });
 
     /* подписи районов */
@@ -1568,29 +1574,36 @@ html.no-fx *{animation:none!important;transition:none!important}
     if(parent) parent.appendChild(n);
     return n;
   }
-  function lightState(l,t){
-    var ph=((t/1000)+(l.off||0))%14;
-    return ph<7?'green':(ph<9?'yellow':'red');
+  function axisState(it,axis,t){
+    var ph=((t/1000)+(it.off||0))%16;
+    if(axis==='h') return ph<7?'green':(ph<8.5?'yellow':'red');
+    return (ph>=8.5 && ph<15)?'green':(ph>=15?'yellow':'red');
   }
+  var lastLightPaint=0;
   function paintLights(t){
-    TRAFFIC_LIGHTS.forEach(function(l){
-      if(!l.lamps) return;
-      var st=lightState(l,t);
-      l.lamps.red.setAttribute('fill', st==='red'?'#ff2bd6':'rgba(255,43,214,.2)');
-      l.lamps.yellow.setAttribute('fill', st==='yellow'?'#ffb84d':'rgba(255,184,77,.2)');
-      l.lamps.green.setAttribute('fill', st==='green'?'#39e6a0':'rgba(57,230,160,.2)');
+    if(t-lastLightPaint<180) return;
+    lastLightPaint=t;
+    INTERSECTIONS.forEach(function(it){
+      it.heads.forEach(function(h){
+        var st=axisState(it,h.axis,t);
+        h.lamps.red.setAttribute('fill', st==='red'?'#ff2bd6':'rgba(255,43,214,.2)');
+        h.lamps.yellow.setAttribute('fill', st==='yellow'?'#ffb84d':'rgba(255,184,77,.2)');
+        h.lamps.green.setAttribute('fill', st==='green'?'#39e6a0':'rgba(57,230,160,.2)');
+      });
     });
   }
   function initTraffic(){
     cancelAnimationFrame(trafficRaf); trafficRaf=0; trafficLast=0;
     trafficGround.innerHTML=''; trafficAir.innerHTML=''; trafficItems=[];
-    var paths=(window.ROAD_PATHS||[]);
-    if(!paths.length) return;
+    var pathDefs=[];
+    ROAD_Y.forEach(function(y){ pathDefs.push({d:'M0 '+y+' H1600',axis:'h',coord:y}); });
+    ROAD_X.forEach(function(x){ pathDefs.push({d:'M'+x+' 0 V1000',axis:'v',coord:x}); });
+    if(!pathDefs.length) return;
     var cfg=QUALITY_CFG[quality]||QUALITY_CFG.high;
     var measure=svgNode('g',{visibility:'hidden'},trafficGround);
-    var pth=paths.map(function(d){
-      var p=svgNode('path',{d:d},measure);
-      return {p:p,len:Math.max(1,p.getTotalLength())};
+    var pth=pathDefs.map(function(def){
+      var p=svgNode('path',{d:def.d},measure);
+      return {p:p,len:Math.max(1,p.getTotalLength()),axis:def.axis,coord:def.coord};
     });
     trafficPaths=pth;
     var colors=['#00e5ff','#ff2bd6','#b6ff3b','#ffb84d'];
@@ -1598,7 +1611,7 @@ html.no-fx *{animation:none!important;transition:none!important}
       var car={
         type:'car', path:pth[i%pth.length], d:Math.random()*pth[i%pth.length].len,
         dir:(i%2?1:-1), speed:(18+Math.random()*26)*cfg.speed,
-        lane:3.8, color:colors[i%colors.length]
+        lane:3.8, curLane:3.8, pass:0, passT:0, color:colors[i%colors.length]
       };
       var cg=svgNode('g',{},trafficGround);
       svgNode('line',{x1:-13,y1:0,x2:-6,y2:0,stroke:car.color,'stroke-width':2,opacity:.4},cg);
@@ -1619,7 +1632,7 @@ html.no-fx *{animation:none!important;transition:none!important}
     svgNode('circle',{cx:5.5,cy:0,r:1.2,fill:'#fff',opacity:.9},pg);
     var pth0=pth[Math.floor(Math.random()*pth.length)];
     var police={type:'car',police:true,path:pth0,d:Math.random()*pth0.len,dir:Math.random()<.5?1:-1,
-      speed:26*cfg.speed,lane:3.8,el:pg,on:false,next:performance.now()+9000,until:0,red:pRed,blue:pBlue,redGlow:pRedGlow,blueGlow:pBlueGlow};
+      speed:26*cfg.speed,lane:3.8,curLane:3.8,pass:0,passT:0,el:pg,on:false,next:performance.now()+9000,until:0,red:pRed,blue:pBlue,redGlow:pRedGlow,blueGlow:pBlueGlow};
     pg.style.display='none';
     trafficItems.push(police);
     for(var j=0;j<cfg.drones;j++){
@@ -1659,7 +1672,7 @@ html.no-fx *{animation:none!important;transition:none!important}
             if(t>=it.next){
               it.on=true; it.until=t+10000+Math.random()*7000;
               it.path=trafficPaths[Math.floor(Math.random()*trafficPaths.length)];
-              it.d=Math.random()*it.path.len; it.dir=Math.random()<.5?1:-1;
+              it.d=Math.random()*it.path.len; it.dir=Math.random()<.5?1:-1; it.curLane=3.8; it.pass=0;
               it.el.style.display='';
             } else { continue; }
           } else if(t>it.until){
@@ -1681,15 +1694,32 @@ html.no-fx *{animation:none!important;transition:none!important}
         var rad=ang*Math.PI/180;
         var cos=Math.cos(rad), sin=Math.sin(rad);
         var stop=false;
-        for(var li=0;li<TRAFFIC_LIGHTS.length;li++){
-          var L=TRAFFIC_LIGHTS[li];
-          var lx=L.x-p.x, ly=L.y-p.y;
-          var ld=Math.hypot(lx,ly);
-          if(ld<34){
-            var ahead=lx*cos+ly*sin;
-            if(ahead>4 && ahead<30 && lightState(L,t)==='red'){ stop=true; break; }
-          }
+        for(var xi=0;xi<INTERSECTIONS.length;xi++){
+          var I=INTERSECTIONS[xi];
+          if(it.path.axis==='h' && I.y!==it.path.coord) continue;
+          if(it.path.axis==='v' && I.x!==it.path.coord) continue;
+          var delta=(it.path.axis==='h' ? I.x-p.x : I.y-p.y)*it.dir;
+          if(delta>4 && delta<ROAD_W/2+18 && axisState(I,it.path.axis,t)!=='green'){ stop=true; break; }
         }
+        // дистанция до машины впереди и встречные
+        var gapAhead=1e9, oncoming=1e9;
+        for(var oi=0;oi<trafficItems.length;oi++){
+          var o=trafficItems[oi];
+          if(o===it || o.type!=='car' || o.path!==it.path) continue;
+          if(o.police && !o.on) continue;
+          var rel=((o.d-it.d)*it.dir+len)%len;
+          if(rel<=0.1) continue;
+          if(o.dir===it.dir){ if(rel<gapAhead) gapAhead=rel; }
+          else if(rel<oncoming) oncoming=rel;
+        }
+        if(gapAhead<16 && !it.pass){ stop=true; }
+        if(gapAhead<38 && oncoming>75 && !it.pass){ it.pass=1; it.passT=1.5; }
+        if(it.pass){
+          it.passT-=dt;
+          if(oncoming<26 || it.passT<=0) it.pass=0;
+        }
+        var targetLane=it.pass?-it.lane:it.lane;
+        it.curLane+=(targetLane-it.curLane)*Math.min(1,dt*5);
         if(!stop){ it.d+=it.speed*dt*it.dir; }
         if(it.d<0) it.d+=len; if(it.d>len) it.d-=len;
         p=it.path.p.getPointAtLength(it.d);
@@ -1697,12 +1727,18 @@ html.no-fx *{animation:none!important;transition:none!important}
         ang=Math.atan2(p2.y-p.y,p2.x-p.x)*180/Math.PI;
         if(it.dir<0) ang+=180;
         rad=ang*Math.PI/180; cos=Math.cos(rad); sin=Math.sin(rad);
-        var nx=-sin*it.lane, ny=cos*it.lane;
+        var nx=-sin*it.curLane, ny=cos*it.curLane;
         it.el.setAttribute('transform','translate('+(p.x+nx)+' '+(p.y+ny)+') rotate('+ang+')');
       } else {
         var dx=it.tx-it.x, dy=it.ty-it.y, dist=Math.hypot(dx,dy);
         if(dist<14){ it.tx=Math.random()*1440; it.ty=Math.random()*900; }
         else { it.x+=dx/dist*it.speed*dt; it.y+=dy/dist*it.speed*dt; }
+        for(var di=0;di<trafficItems.length;di++){
+          var o=trafficItems[di];
+          if(o===it || o.type!=='drone') continue;
+          var ddx=it.x-o.x, ddy=it.y-o.y, dd=Math.hypot(ddx,ddy);
+          if(dd>0 && dd<16){ it.x+=ddx/dd*(16-dd)*0.6; it.y+=ddy/dd*(16-dd)*0.6; }
+        }
         it.phase+=dt*2.2;
         var bob=Math.sin(it.phase)*2.2;
         it.el.setAttribute('transform','translate('+it.x+' '+(it.y+bob)+')');
