@@ -52,6 +52,7 @@
 
 
 
+
 <link rel="icon" href="assets/favicon-nightcity.svg?v=6" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-nightcity-32.png?v=6" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-nightcity-16.png?v=6" sizes="16x16" type="image/png">
@@ -1384,9 +1385,17 @@ html.no-fx *{animation:none!important;transition:none!important}
   var INTERSECTIONS=[];
   function bowAt(axis,coord,pos){
     var arr=axis==='h'?ROAD_X:ROAD_Y;
+    var idx=axis==='h'?ROAD_Y.indexOf(coord):ROAD_X.indexOf(coord);
     for(var i=0;i<arr.length-1;i++){
       var a=arr[i], b=arr[i+1];
-      if(pos>=a && pos<=b) return ROAD_BOW*Math.sin(Math.PI*(pos-a)/(b-a));
+      if(pos>=a && pos<=b){
+        // мост через реку — строго прямой
+        if(axis==='v' && a===415 && b===580) return 0;
+        var sign=((i+Math.max(0,idx))%2)?-1:1;
+        if(axis==='h' && coord===415) sign=-1;
+        if(axis==='h' && coord===580) sign=1;
+        return sign*ROAD_BOW*Math.sin(Math.PI*(pos-a)/(b-a));
+      }
     }
     return 0;
   }
@@ -1726,7 +1735,7 @@ html.no-fx *{animation:none!important;transition:none!important}
     if(newAxis==='h') target={x:node.x,y:node.y+(newDir>0?it.lane:-it.lane)};
     else target={x:node.x+(newDir>0?-it.lane:it.lane),y:node.y};
     var pose=carPose(it);
-    return {t:0,p0:{x:pose.x,y:pose.y},p1:target,c:{x:node.x,y:node.y},
+    return {t:0,p0:{x:pose.x,y:pose.y},p1:target,c:{x:node.x,y:node.y},dur:0.32+Math.random()*0.22,
       path:np,dir:newDir,axis:newAxis,nodeCoord:(newAxis==='h'?node.x:node.y),type:type};
   }
   function oncomingNear(it,node){
@@ -1906,7 +1915,7 @@ html.no-fx *{animation:none!important;transition:none!important}
           }
           if(next!==null && it.turnNode!==next){
             var rr=Math.random();
-            var typ=rr<0.55?'straight':(rr<0.8?'right':'left');
+            var typ=rr<0.45?'straight':(rr<0.72?'right':'left');
             if(typ==='straight'){ it.turnNode=next; }
             else if(typ==='left' && !it.emergency && oncomingNear(it,{x:axis==='h'?next:it.path.coord,y:axis==='h'?it.path.coord:next})){
               stop=true;
@@ -1919,7 +1928,7 @@ html.no-fx *{animation:none!important;transition:none!important}
         }
         if(it.turn){
           var T=it.turn;
-          T.t+=dt/0.42;
+          T.t+=dt/(T.dur||0.42);
           var u=Math.min(1,T.t), v=1-u;
           var tx=v*v*T.p0.x+2*v*u*T.c.x+u*u*T.p1.x;
           var ty=v*v*T.p0.y+2*v*u*T.c.y+u*u*T.p1.y;
