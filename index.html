@@ -37,6 +37,7 @@
 
 
 
+
 <link rel="icon" href="assets/favicon-nightcity.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-nightcity-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-nightcity-16.png" sizes="16x16" type="image/png">
@@ -1819,14 +1820,20 @@ html.no-fx *{animation:none!important;transition:none!important}
     return Object.keys(m).map(function(k){ return m[k]; }).sort(boardSort).slice(0,100);
   }
   function localList(){ return store.get('board',[]).filter(validEntry); }
+  var pubCooldownTimer=null;
   function pushBoard(){
     if(gameScore < (gameNode ? minClear(gameNode.id) : 50)) return;
-    var last=Number(store.get('lastpub',0))||0;
-    if(Date.now()-last < 35000) return;
-    store.set('lastpub',Date.now());
     var b=store.get('board',[]);
     b.push({ n: cleanName(player.name||'оператор'), s: gameScore, t: player.score, f: frags.length, d: Date.now() });
     store.set('board', mergeBoards(b, []));
+    var last=Number(store.get('lastpub',0))||0;
+    var wait=35000-(Date.now()-last);
+    if(wait>0){
+      clearTimeout(pubCooldownTimer);
+      pubCooldownTimer=setTimeout(function(){ store.set('lastpub',Date.now()); queuePublish(true); }, wait);
+      return;
+    }
+    store.set('lastpub',Date.now());
     queuePublish();
   }
   var boardView='top';
