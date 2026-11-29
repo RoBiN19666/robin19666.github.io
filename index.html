@@ -35,6 +35,7 @@
 
 
 
+
 <link rel="icon" href="assets/favicon-nightcity.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-nightcity-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-nightcity-16.png" sizes="16x16" type="image/png">
@@ -435,6 +436,9 @@ button{font-family:inherit}
 @keyframes sealring{0%{transform:scale(.85);opacity:.95}100%{transform:scale(1.75);opacity:0}}
 
 
+/* музыка */
+.icon-btn.off{opacity:.45}
+
 /* эффекты */
 .fx-burst{position:absolute;inset:0;z-index:58;pointer-events:none;opacity:0;
   background:
@@ -669,6 +673,7 @@ html.no-fx *{animation:none!important;transition:none!important}
 <body>
 <div class="app">
   <div class="cursor" id="cursor" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><b></b></div>
+  <audio id="music" src="assets/cyberpunk-synthwave.mp3" loop preload="metadata"></audio>
   <div class="scan" aria-hidden="true"></div>
   <div class="fx-burst" id="fxBurst" aria-hidden="true"></div>
   <div class="vig" aria-hidden="true"></div>
@@ -711,6 +716,7 @@ html.no-fx *{animation:none!important;transition:none!important}
         <span class="hud-nodes">узлов <b id="hudNodes">0 / 9</b></span><span class="hud-key">ключ <b id="hudFrags">0 / 9</b></span><span class="hud-grade">ранг <b id="hudGrade">—</b></span>
         <button class="icon-btn" type="button" id="boardBtn">рейтинг</button>
         <button class="icon-btn" type="button" id="finalBtn" hidden>финал</button>
+        <button class="icon-btn" type="button" id="musicBtn" aria-label="Музыка" aria-pressed="true" title="Музыка">♪</button>
         <button class="icon-btn" type="button" id="fxBtn" aria-label="Эффекты" aria-pressed="true" title="Эффекты">✦</button>
         <button class="icon-btn" type="button" id="fsBtn" aria-label="Полный экран" title="Полный экран">⛶</button>
         <button class="icon-btn" type="button" id="soundBtn">звук: вкл</button>
@@ -1130,6 +1136,55 @@ html.no-fx *{animation:none!important;transition:none!important}
     document.addEventListener('mouseenter',function(){ cur.classList.add('on'); shown=true; });
   })();
 
+
+
+  /* ---------- музыка ---------- */
+  var musicEl = document.getElementById('music');
+  var musicOn = store.get('music', true);
+  var musicStarted = false;
+  var musicFade = null;
+  function paintMusic(){
+    var b=$('#musicBtn'); if(!b) return;
+    b.classList.toggle('off', !musicOn);
+    b.setAttribute('aria-pressed', musicOn ? 'true' : 'false');
+    b.title = musicOn ? 'Музыка: включена' : 'Музыка: выключена';
+  }
+  function fadeMusic(target, ms, done){
+    clearInterval(musicFade);
+    var start=musicEl.volume, t0=performance.now();
+    musicFade=setInterval(function(){
+      var k=Math.min(1,(performance.now()-t0)/ms);
+      musicEl.volume=start+(target-start)*k;
+      if(k>=1){ clearInterval(musicFade); if(done) done(); }
+    },40);
+  }
+  function startMusic(){
+    if(!musicOn) return;
+    musicEl.volume=0;
+    var p=musicEl.play();
+    if(p && p.catch){ p.catch(function(){ musicOn=false; paintMusic(); }); }
+    fadeMusic(0.15, 1400);
+  }
+  function setMusic(on, play){
+    musicOn=!!on; store.set('music',musicOn); paintMusic();
+    if(!musicOn){ fadeMusic(0,220,function(){ musicEl.pause(); }); }
+    else if(play){ startMusic(); }
+  }
+  function firstMusic(){
+    if(musicStarted) return;
+    musicStarted=true;
+    if(musicOn) startMusic();
+  }
+  $('#musicBtn').addEventListener('click',function(){
+    if(musicOn && !musicEl.paused){ setMusic(false); }
+    else { setMusic(true); startMusic(); }
+    Sound.ui();
+  });
+  document.addEventListener('pointerdown',function(e){
+    if(e.target.closest('#musicBtn')) return;
+    firstMusic();
+  });
+  paintMusic();
 
   /* ---------- эффекты ---------- */
   var fxReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1609,6 +1664,7 @@ html.no-fx *{animation:none!important;transition:none!important}
     }
     $('#nameErr').textContent=''; $('#nameForm').classList.remove('bad');
     player.name=v; store.set('name',v); Sound.click();
+    firstMusic();
     if(!seenIntro){ $('#prologue').classList.add('on'); typePrologue(); }
     else { greet(); enterMap(); }
   });
