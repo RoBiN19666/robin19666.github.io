@@ -54,6 +54,7 @@
 
 
 
+
 <link rel="icon" href="assets/favicon-nightcity.svg?v=6" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-nightcity-32.png?v=6" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-nightcity-16.png?v=6" sizes="16x16" type="image/png">
@@ -1608,7 +1609,7 @@ html.no-fx *{animation:none!important;transition:none!important}
   trafficAir.id='trafficAir'; trafficAir.setAttribute('pointer-events','none');
   world.appendChild(trafficAir);
 
-  var trafficItems=[], trafficPaths=[], trafficH={}, trafficV={}, trafficRaf=0, trafficLast=0;
+  var trafficItems=[], trafficPaths=[], emergencyPaths=[], trafficH={}, trafficV={}, trafficRaf=0, trafficLast=0;
   function svgNode(tag,attrs,parent){
     var n=document.createElementNS('http://www.w3.org/2000/svg',tag);
     if(attrs) Object.keys(attrs).forEach(function(k){ n.setAttribute(k,attrs[k]); });
@@ -1732,7 +1733,7 @@ html.no-fx *{animation:none!important;transition:none!important}
     // смещение полос: для горизонтали — по y, для вертикали — по x
     var inLat  = axis==='h'  ? (dir>0?lane:-lane)  : (dir>0?-lane:lane);
     var outLat = newAxis==='h'? (newDir>0?lane:-lane) : (newDir>0?-lane:lane);
-    var ahead=8;
+    var ahead=12;
     var target,c;
     var cLat=(type==='right')?inLat:-inLat;
     if(newAxis==='h'){
@@ -1744,7 +1745,7 @@ html.no-fx *{animation:none!important;transition:none!important}
     }
     var pose=carPose(it);
     var da=(type==='right')?90:-90;
-    return {t:0,p0:{x:pose.x,y:pose.y},p1:target,c:c,a0:pose.ang,a1:pose.ang+da,dur:0.32+Math.random()*0.22,
+    return {t:0,p0:{x:pose.x,y:pose.y},p1:target,c:c,a0:pose.ang,a1:pose.ang+da,dur:0.65+Math.random()*0.35,
       path:np,dir:newDir,axis:newAxis,nodeCoord:(newAxis==='h'?node.x:node.y),
       endD:(newAxis==='h'?node.x:node.y)+newDir*ahead,type:type};
   }
@@ -1776,6 +1777,14 @@ html.no-fx *{animation:none!important;transition:none!important}
     });
     trafficPaths=pth; trafficH={}; trafficV={};
     pth.forEach(function(p){ if(p.axis==='h') trafficH[p.coord]=p; else trafficV[p.coord]=p; });
+    // длинные пути: спецтранспорт появляется и уезжает за кадром
+    var eDefs=[];
+    ROAD_Y.forEach(function(y){ eDefs.push({d:'M-240 '+y+' H1840',axis:'h',coord:y}); });
+    ROAD_X.forEach(function(x){ eDefs.push({d:'M'+x+' -240 V1240',axis:'v',coord:x}); });
+    emergencyPaths=eDefs.map(function(def){
+      var p=svgNode('path',{d:def.d},measure);
+      return {p:p,len:Math.max(1,p.getTotalLength()),axis:def.axis,coord:def.coord};
+    });
     var colors=['#00e5ff','#ff2bd6','#b6ff3b','#ffb84d'];
     var seq={};
     for(var i=0;i<cfg.cars;i++){
@@ -1795,17 +1804,17 @@ html.no-fx *{animation:none!important;transition:none!important}
     // редкая полицейская машина
     var pmodel=buildCarModel('police','#e8f4ff',true);
     var pg=pmodel.el; pg.id='policeCar'; trafficGround.appendChild(pg); pg.style.display='none';
-    var pth0=pth[Math.floor(Math.random()*pth.length)];
+    var pth0=emergencyPaths[Math.floor(Math.random()*emergencyPaths.length)];
     var police={type:'car',police:true,emergency:true,path:pth0,d:0,dir:1,
-      speed:26*cfg.speed,lane:0,curLane:0,pass:0,passT:0,passCool:0,el:pg,on:false,next:performance.now()+9000,
+      speed:42*cfg.speed,lane:0,curLane:0,pass:0,passT:0,passCool:0,el:pg,on:false,next:performance.now()+9000,
       red:pmodel.red,blue:pmodel.blue,redGlow:pmodel.redGlow,blueGlow:pmodel.blueGlow};
     trafficItems.push(police);
 
     var amodel=buildCarModel('ambulance','#f4f7fb',false);
     var ag=amodel.el; ag.id='ambulanceCar'; trafficGround.appendChild(ag); ag.style.display='none';
-    var ath0=pth[Math.floor(Math.random()*pth.length)];
+    var ath0=emergencyPaths[Math.floor(Math.random()*emergencyPaths.length)];
     var ambulance={type:'car',ambulance:true,emergency:true,path:ath0,d:0,dir:1,
-      speed:30*cfg.speed,lane:0,curLane:0,pass:0,passT:0,passCool:0,el:ag,on:false,next:performance.now()+26000,
+      speed:46*cfg.speed,lane:0,curLane:0,pass:0,passT:0,passCool:0,el:ag,on:false,next:performance.now()+26000,
       red:amodel.red,blue:amodel.blue,redGlow:amodel.redGlow,blueGlow:amodel.blueGlow};
     trafficItems.push(ambulance);
     for(var j=0;j<cfg.drones;j++){
@@ -1834,7 +1843,7 @@ html.no-fx *{animation:none!important;transition:none!important}
   }
 
   function spawnEmergency(it,t){
-    var path=trafficPaths[Math.floor(Math.random()*trafficPaths.length)];
+    var path=emergencyPaths[Math.floor(Math.random()*emergencyPaths.length)];
     it.path=path;
     it.dir=Math.random()<.5?1:-1;
     it.d=it.dir>0?0.5:path.len-0.5;
@@ -1884,8 +1893,12 @@ html.no-fx *{animation:none!important;transition:none!important}
           if(it.path.axis==='h' && I.y!==it.path.coord) continue;
           if(it.path.axis==='v' && I.x!==it.path.coord) continue;
           var delta=(it.path.axis==='h' ? I.x-p.x : I.y-p.y)*it.dir;
-          if(!it.emergency && delta>4 && delta<ROAD_W/2+18){
-            if(axisState(I,it.path.axis,t)!=='green' || emergencyNear(I)){ stop=true; break; }
+          if(!it.emergency && delta>4 && delta<ROAD_W/2+30){
+            var st=axisState(I,it.path.axis,t);
+            var near=delta<ROAD_W/2+8; // уже на перекрёстке — не тормозим
+            if(st==='red' && !near){ stop=true; break; }
+            if(st==='yellow' && delta>ROAD_W/2+22){ stop=true; break; }
+            if(emergencyNear(I) && !near){ stop=true; break; }
           }
         }
         // дистанция до машины впереди и встречные
@@ -1914,14 +1927,14 @@ html.no-fx *{animation:none!important;transition:none!important}
         it.curLane+=(targetLane-it.curLane)*Math.min(1,dt*3);
 
         // поворот на перекрёстке
-        if(!it.turn && (!stop || it.emergency)){
+        if(!it.emergency && !it.turn && (!stop || it.emergency)){
           var axis=it.path.axis;
           var arr=axis==='h'?ROAD_X:ROAD_Y;
           var base=axis==='h'?p.x:p.y;
           var next=null;
           for(var ni=0;ni<arr.length;ni++){
             var nd=(arr[ni]-base)*it.dir;
-            if(nd>0 && nd<14){ next=arr[ni]; break; }
+            if(nd>0 && nd<20){ next=arr[ni]; break; }
           }
           if(next!==null && it.turnNode!==next){
             var rr=Math.random();
