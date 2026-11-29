@@ -30,6 +30,7 @@
 
 
 
+
 <link rel="icon" href="assets/favicon-nightcity.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-nightcity-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-nightcity-16.png" sizes="16x16" type="image/png">
@@ -459,6 +460,16 @@ button{font-family:inherit}
   .dlg-text{font-size:14px;min-height:96px}
   .dlg-choices button{font-size:12px;padding:10px}
 }
+
+
+.node.locked circle.core{fill:#070b11;stroke:rgba(111,138,160,.6);stroke-width:2;stroke-dasharray:3 3}
+.node.locked circle.halo{stroke:rgba(111,138,160,.18)}
+.node.locked text.lbl{fill:#4f6675 !important}
+.node.locked text{opacity:.75}
+.node.locked{opacity:.72}
+.node.open circle.core{fill:#b6ff3b;stroke:#04060b}
+.node.open circle.halo{stroke:rgba(182,255,59,.45)}
+.node.open text.lbl{fill:#b6ff3b !important}
 
 /* пролог */
 .prologue{position:absolute;inset:0;z-index:45;background:radial-gradient(80% 70% at 50% 40%,rgba(0,40,60,.6),rgba(3,5,9,.99) 72%),#04060b;display:none;place-items:center;padding:22px;text-align:left}
@@ -1416,6 +1427,32 @@ button{font-family:inherit}
     ['s-entry','s-map','s-game'].forEach(function(s){ document.getElementById(s).classList.toggle('on',s===id); });
     if(id!=='s-result') document.getElementById('s-result').classList.remove('on');
   }
+
+  function nodePos(id){
+    for(var i=0;i<NODES.length;i++) if(NODES[i].id===id) return i;
+    return -1;
+  }
+  function isUnlocked(id){
+    if(id==='10') return frags.length>=9;
+    var i=nodePos(id);
+    if(i<=0) return true;
+    if(frags.indexOf(id)>=0) return true;
+    return frags.indexOf(NODES[i-1].id)>=0;
+  }
+  function markNodes(){
+    $$('.node').forEach(function(g){
+      var id=g.dataset.node;
+      var done=frags.indexOf(id)>=0;
+      var unlocked=isUnlocked(id);
+      g.classList.toggle('done',done);
+      g.classList.toggle('locked',!unlocked);
+      if(id==='10'){
+        g.classList.toggle('lock',!unlocked);
+        g.classList.toggle('open',unlocked);
+      }
+    });
+  }
+
   function syncHud(){
     var opened = frags.length;
     $('#hudName').textContent = player.name || 'гость';
@@ -1425,11 +1462,12 @@ button{font-family:inherit}
     var bestTotal = Math.max.apply(null, [0].concat(Object.keys(bests).map(function(k){ return bests[k]; })));
     $('#hudBest').textContent = bestTotal;
     $('#hudNodes').textContent = opened + ' / 9 · осталось ' + (9-opened);
-    $$('.node').forEach(function(g){ var id2=g.dataset.node; g.classList.toggle('done', frags.indexOf(id2)>=0); });
+    markNodes();
     var hf=$('#hudFrags'); if(hf) hf.textContent = frags.length + ' / 9';
     var fb=$('#finalBtn'); if(fb) fb.hidden = frags.length<9;
     var ag=avgGrade();
-    var mp=$('#mprog'); if(mp) mp.textContent='пройдено '+opened+' / 9 · осталось '+(9-opened)+' · ранг '+ag.letter;
+    var unlockedCount=NODES.filter(function(nd){ return isUnlocked(nd.id); }).length;
+    var mp=$('#mprog'); if(mp) mp.textContent='открыто '+unlockedCount+' / 9 · пройдено '+opened+' / 9 · ранг '+ag.letter;
     $('#statRank').textContent = rank(player.score);
     $('#hudGrade').textContent = ag.n ? (ag.letter+' '+ag.v.toFixed(1)) : '—';
     $('#statGrade').textContent = ag.n ? (ag.letter+' '+ag.v.toFixed(1)) : '—';
@@ -1441,7 +1479,7 @@ button{font-family:inherit}
   function greet(){
     $('#greetName').textContent=(player.name||'гость').toUpperCase();
     $('#greetLine').innerHTML = player.name
-      ? 'с возвращением, <b>'+player.name+'</b>. выбери узел — у каждого своя игра.'
+      ? 'с возвращением, <b>'+player.name+'</b>. '+(frags.length?'выбери узел — у каждого своя игра.':'первый узел открыт, остальные — по мере прохождения.')
       : 'выбери узел: у каждого своя игра';
     syncHud();
   }
@@ -1538,7 +1576,30 @@ button{font-family:inherit}
   $('#nodesLayer').addEventListener('click',function(e){
     var g=e.target.closest('.node'); if(!g) return;
     e.stopPropagation();
-    if(g.dataset.node==='10'){
+    var nid=g.dataset.node;
+    if(nid!=='10' && !isUnlocked(nid)){
+      var pi=nodePos(nid)-1;
+      var prev=pi>=0?NODES[pi]:null;
+      current=null;
+      $('#npNo').textContent='узел '+nid+' · закрыт';
+      $('#npName').textContent='???';
+      $('#npSub').textContent='дверь ещё не открыта';
+      $('#npDesc').textContent=prev
+        ? 'Сначала пройди узел '+prev.id+' — «'+prev.name+'». Тогда этот откроется.'
+        : 'Этот узел ещё закрыт.';
+      $('#npGame').textContent='ключ: '+frags.length+' / 9 фрагментов';
+      $('#npBest').textContent='—';
+      $('#npGrade').textContent='—';
+      $('#npStory').style.display='none';
+      $('.npgh').style.display='none';
+      $('#npDone').hidden=true;
+      $('#npPlay').disabled=true;
+      $('#npPlay').textContent='Закрыт';
+      $('#nodepanel').classList.add('on');
+      Sound.bad();
+      return;
+    }
+    if(nid==='10'){
       if(frags.length>=9){
         $('#npNo').textContent='узел 10 · открыт';
         $('#npName').textContent='Твой узел';
