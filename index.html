@@ -45,6 +45,7 @@
 
 
 
+
 <link rel="icon" href="assets/favicon-nightcity.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-nightcity-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-nightcity-16.png" sizes="16x16" type="image/png">
@@ -376,10 +377,18 @@ button{font-family:inherit}
 .board-table tr.me td{background:rgba(0,229,255,.07);color:var(--text)}
 .board-table td.pos{color:var(--cyan);font-weight:700}
 .board-table td.sc{color:var(--lime);font-weight:700}
-.board-table th.lv,.board-table td.lv{width:30px;min-width:30px;padding:8px 3px;text-align:right;font-family:var(--m);font-size:8px}
+.board-table{table-layout:fixed;width:100%;max-width:100%;min-width:0}
+.board-table th:nth-child(1){width:28px}
+.board-table th:nth-child(2){width:25%}
+.board-table th:nth-child(3){width:8%}
+.board-table th:nth-child(4){width:7%}
+.board-table th.lv{width:4.4%}
+.board-table th:last-child{width:9%}
+.board-table td:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board-table th.lv,.board-table td.lv{padding:7px 2px;text-align:right;font-family:var(--m);font-size:7.5px}
 .board-table td.lv{color:var(--cyan)}
 .board-table td.lv.zero{color:var(--dim)}
-.board-table{min-width:820px}
+.board-table .lvall{display:none}
 .board-empty{padding:30px;text-align:center;color:var(--dim);font-size:10px;line-height:1.8}
 .board .close-row{display:flex;justify-content:flex-end;margin-top:12px}
 
@@ -603,6 +612,19 @@ html.no-fx *{animation:none!important;transition:none!important}
 @media (max-height:780px){ .minimap{display:none} }
 @media (max-height:820px){ .sidebar{display:none} }
 @media (max-width:1150px){ .minimap{display:none} .maphead h1{font-size:34px} }
+
+@media (max-width:760px){
+  .board-table{font-size:8.5px}
+  .board-table th,.board-table td{padding:7px 4px}
+  .board-table th.lv,.board-table td.lv{display:none}
+  .board-table .lvall{display:table-cell}
+  .board-table th:nth-child(4),.board-table td:nth-child(4),
+  .board-table th:last-child,.board-table td:last-child{display:none}
+  .board-table th:nth-child(2){width:34%}
+  .board-table th:nth-child(3){width:16%}
+  .board-table .lvall{padding:6px 3px;font-size:6.5px;line-height:1.45;white-space:normal;color:var(--cyan)}
+}
+
 @media (max-width:900px){
   .finstats{grid-template-columns:repeat(2,1fr)}
   .board-head{flex-direction:column;align-items:flex-start}
@@ -894,7 +916,7 @@ html.no-fx *{animation:none!important;transition:none!important}
           <button class="icon-btn" type="button" id="boardClose">закрыть</button>
         </div>
       </div>
-      <div style="overflow:auto"><table class="board-table" id="boardTable"><thead><tr><th>#</th><th>оператор</th><th>всего</th><th>узлы</th><th class="lv" title="узел 01">01</th><th class="lv" title="узел 02">02</th><th class="lv" title="узел 03">03</th><th class="lv" title="узел 04">04</th><th class="lv" title="узел 05">05</th><th class="lv" title="узел 06">06</th><th class="lv" title="узел 07">07</th><th class="lv" title="узел 08">08</th><th class="lv" title="узел 09">09</th><th>дата</th></tr></thead><tbody></tbody></table></div>
+      <div style="overflow-x:hidden;overflow-y:auto"><table class="board-table" id="boardTable"><thead><tr><th>#</th><th>оператор</th><th>всего</th><th>узлы</th><th class="lv" title="узел 01">01</th><th class="lv" title="узел 02">02</th><th class="lv" title="узел 03">03</th><th class="lv" title="узел 04">04</th><th class="lv" title="узел 05">05</th><th class="lv" title="узел 06">06</th><th class="lv" title="узел 07">07</th><th class="lv" title="узел 08">08</th><th class="lv" title="узел 09">09</th><th class="lvall">уровни</th><th>дата</th></tr></thead><tbody></tbody></table></div>
       <div class="board-place" id="boardPlace"></div>
       <div class="board-empty" id="boardEmpty">пока пусто — пройди узел, и имя появится здесь</div>
       <div class="board-status" id="boardStatus">загрузка…</div>
@@ -2213,12 +2235,13 @@ html.no-fx *{animation:none!important;transition:none!important}
       if(String(e.n).toLowerCase()===name || e.virtual) tr.className='me';
       var dt=new Date(e.d||Date.now());
       var sb=normScores(e.b);
-      var lv='';
+      var lv='', lvAll='';
       for(var li=0;li<9;li++){
         var val=sb?sb[li]:null;
         lv+='<td class="lv'+(val===0?' zero':'')+'">'+(sb?(val||'·'):'—')+'</td>';
+        lvAll+=(li?' · ':'')+(sb?(val||'·'):'—');
       }
-      tr.innerHTML='<td class="pos">'+(i+1)+'</td><td>'+String(e.n).replace(/[<>&]/g,'')+(e.virtual?' <span style="color:var(--dim)">(вы)</span>':'')+'</td><td class="sc">'+(e.t||0)+'</td><td>'+(e.f||0)+'/9</td>'+lv+'<td>'+dt.toLocaleDateString('ru-RU')+'</td>';
+      tr.innerHTML='<td class="pos">'+(i+1)+'</td><td>'+String(e.n).replace(/[<>&]/g,'')+(e.virtual?' <span style="color:var(--dim)">(вы)</span>':'')+'</td><td class="sc">'+(e.t||0)+'</td><td>'+(e.f||0)+'/9</td>'+lv+'<td class="lvall">'+lvAll+'</td><td>'+dt.toLocaleDateString('ru-RU')+'</td>';
       frag.appendChild(tr);
     }
     tb.appendChild(frag);
